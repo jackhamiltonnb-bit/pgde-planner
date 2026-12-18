@@ -116,9 +116,9 @@ h3{font-size:24px;font-weight:900;margin:26px 0 14px;letter-spacing:-.01em}
 .habchip.on{background:var(--c)!important;color:var(--ci)!important}
 
 nav.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:14px 10px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(#fff0,var(--bg) 40%);z-index:10}
-.tabs div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;width:min(620px,100%)}
-.tab{--c:var(--card);padding:9px 1px 8px;font-weight:800;cursor:pointer;display:grid;justify-items:center;gap:2px;font-size:12px;border-radius:18px}
-.tab svg{width:24px;height:24px}
+.tabs div{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;width:min(680px,100%)}
+.tab{--c:var(--card);padding:8px 0 7px;font-weight:800;cursor:pointer;display:grid;justify-items:center;gap:2px;font-size:11.5px;border-radius:16px}
+.tab svg{width:22px;height:22px}
 .tab.on{--c:var(--acc);color:var(--acc-ink)}
 .scrim{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;justify-content:center;z-index:20}
 .scrim.open{display:flex}
@@ -142,6 +142,12 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .toast.show{opacity:1;transform:translateX(-50%)}
 textarea.f{min-height:72px;resize:vertical}
 .tip{font-size:14px;font-weight:600;color:var(--mute);margin:6px 0 0}
+.dl{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.left{flex:none;font-size:12px;font-weight:800;padding:5px 10px;border-radius:99px;border:2.5px solid var(--line);background:var(--soft);white-space:nowrap}
+.left.soon{background:#ffc928;color:#111}.left.late{background:#ff5a3c;color:#fff}
+.mini{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:2px dashed color-mix(in srgb,var(--line),transparent 70%)}
+.mini .body{cursor:pointer}
+.sec{font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:16px 0 4px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -152,7 +158,8 @@ textarea.f{min-height:72px;resize:vertical}
 <nav class="tabs"><div>
 <button class="blk tab gl" data-view="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3" stroke-linecap="round"/></svg>Today</button>
 <button class="blk tab gl" data-view="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4" stroke-linecap="round"/></svg>Plan</button>
-<button class="blk tab gl" data-view="cls"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Classes</button>
+<button class="blk tab gl" data-view="cls"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Teach</button>
+<button class="blk tab gl" data-view="uni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6"/></svg>Uni</button>
 <button class="blk tab gl" data-view="life"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"><path d="M12 20s-8-4.6-8-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.8C20 15.4 12 20 12 20z"/></svg>Life</button>
 <button class="blk tab gl" data-view="rem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="m4 12 5 5L20 6"/></svg>To-do</button>
 </div></nav>
@@ -177,27 +184,29 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const COLORS=['#ff5a3c','#3d5afe','#ffc928','#19c3b1','#ff7ac6','#9b6bff','#8bd450','#ff9f1c'];
 const txt=h=>{const n=parseInt(String(h).slice(1),16);const r=n>>16,g=n>>8&255,b=n&255;return (r*299+g*587+b*114)/1000>150?'#17142b':'#fff'};
 const ST=['Plan','Ready','Taught'],US=['Not started','In progress','Taught','Assessed'],DAYN=['Mon','Tue','Wed','Thu','Fri'];
-const AREAS=[['school','School','#ff5a3c'],['home','Home','#19c3b1'],['health','Health','#8bd450'],['money','Money','#ffc928'],['social','Social','#ff7ac6'],['me','Me','#9b6bff']].map(a=>({id:a[0],name:a[1],color:a[2]}));
-const area=id=>AREAS.find(a=>a.id===id)||AREAS[5];
+const AREAS=[['school','School','#ff5a3c'],['uni','Uni','#ff9f1c'],['home','Home','#19c3b1'],['health','Health','#8bd450'],['money','Money','#ffc928'],['social','Social','#ff7ac6'],['me','Me','#9b6bff']].map(a=>({id:a[0],name:a[1],color:a[2]}));
+const area=id=>AREAS.find(a=>a.id===id)||AREAS.find(a=>a.id==='me');
+const UTS=['Not started','In progress','Notes done','Revised'];
+const UQ=['Summary notes','Practice questions','Flashcards','Explain a concept','Essay plan feedback','Revision plan'];
 const TICK='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3.4" stroke-linecap="round"><path d="m4 12 5 5L20 6"/></svg>';
 const PER=[['P1','08:45','09:35'],['P2','09:35','10:25'],['P3','10:40','11:30'],['P4','11:30','12:20'],['P5','13:05','13:55'],['P6','13:55','14:45']].map((p,i)=>({id:'p'+(i+1),label:p[0],s:p[1],e:p[2],c:''}));
-const DEF={sound:true,days:{0:clone(PER),1:clone(PER),2:clone(PER),3:clone(PER),4:clone(PER)},
+const DEF={sound:true,teaching:true,modules:[],days:{0:clone(PER),1:clone(PER),2:clone(PER),3:clone(PER),4:clone(PER)},
  classes:[['S1 Maths',0],['S2 Level 3',1],['S3 Level 4',3],['S4 N5',2],['S5 Higher',4],['S6 Adv Higher',5],['Apps of Maths',6]].map((c,i)=>({id:'c'+(i+1),name:c[0],color:COLORS[c[1]]})),
  habits:[['Exercise','#8bd450'],['Read','#3d5afe'],['8 hours sleep','#9b6bff']].map((h,i)=>({id:'h'+(i+1),name:h[0],color:h[1]}))};
-const blank=()=>({settings:clone(DEF),lessons:{},rem:{},units:{},ev:{},hl:{}});
+const blank=()=>({settings:clone(DEF),lessons:{},rem:{},units:{},ev:{},hl:{},mods:{}});
 let S=blank(),settingsSaved=false;
 let view='today',selDate=ymd(new Date()),weekStart=monday(new Date()),remArea='';
 const LS='smithy-planner-v1';
 
-function put(k,v){if(!v)return;if(k==='settings')S.settings=norm(v);else if(k.startsWith('L_'))S.lessons[k]=v;else if(k.startsWith('R_'))S.rem[k]=v;else if(k.startsWith('U_'))S.units[k]=v;else if(k.startsWith('E_'))S.ev[k]=v;else if(k.startsWith('K_'))S.hl[k]=v}
+function put(k,v){if(!v)return;if(k==='settings')S.settings=norm(v);else if(k.startsWith('L_'))S.lessons[k]=v;else if(k.startsWith('R_'))S.rem[k]=v;else if(k.startsWith('U_'))S.units[k]=v;else if(k.startsWith('E_'))S.ev[k]=v;else if(k.startsWith('K_'))S.hl[k]=v;else if(k.startsWith('M_'))S.mods[k]=v}
 function norm(v){const s={...clone(DEF),...clone(v)};if(!v.days){const per=v.periods||PER,tt=v.tt||{};s.days={};for(let i=0;i<5;i++)s.days[i]=per.map(p=>({...p,c:(tt[i]||{})[p.id]||''}))}delete s.periods;delete s.tt;return s}
-function all(){const a={...S.lessons,...S.rem,...S.units,...S.ev,...S.hl};if(settingsSaved)a.settings=S.settings;return a}
+function all(){const a={...S.lessons,...S.rem,...S.units,...S.ev,...S.hl,...S.mods};if(settingsSaved)a.settings=S.settings;return a}
 function raw(){try{return JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(e){return {}}}
 function cache(){try{localStorage.setItem(LS,JSON.stringify(all()))}catch(e){toast('Phone storage is full')}}
 {const r=raw();for(const[k,v]of Object.entries(r))put(k,v);settingsSaved=!!r.settings}
 
 function save(k,v,quiet){
- if(v==null){delete S.lessons[k];delete S.rem[k];delete S.units[k];delete S.ev[k];delete S.hl[k]}else{v={...v,k};put(k,v);if(k==='settings')settingsSaved=true}
+ if(v==null){delete S.lessons[k];delete S.rem[k];delete S.units[k];delete S.ev[k];delete S.hl[k];delete S.mods[k]}else{v={...v,k};put(k,v);if(k==='settings')settingsSaved=true}
  cache();if(!quiet)render();
 }
 
@@ -211,7 +220,15 @@ function download(text,name,type){const b=new Blob([text],{type}),u=URL.createOb
 const cls=id=>S.settings.classes.find(c=>c.id===id);
 const units=cid=>((S.units['U_'+cid]||{}).list)||[];
 const L=(d,p)=>S.lessons['L_'+d+'_'+p];
-const PD=d=>S.settings.days[wdOf(d)]||[];
+const PD=d=>S.settings.teaching===false?[]:(S.settings.days[wdOf(d)]||[]);
+const mods=()=>S.settings.modules||[];
+const mod=id=>mods().find(m=>m.id===id);
+const mdata=id=>{const d=S.mods['M_'+id]||{};return{as:d.as||[],tp:d.tp||[]}};
+function saveM(id,fn,quiet){const d=clone(mdata(id));fn(d);save('M_'+id,d,quiet)}
+const daysTo=due=>Math.round((parse(due)-parse(ymd(new Date())))/864e5);
+function leftChip(due,done){if(done)return '<span class="left">Submitted</span>';const n=daysTo(due);return `<span class="left ${n<0?'late':n<=7?'soon':''}">${n<0?'Overdue':n===0?'Today':n===1?'Tomorrow':'In '+n+' days'}</span>`}
+function allAs(){const o=[];mods().forEach(m=>mdata(m.id).as.forEach(a=>o.push({...a,mid:m.id})));return o.sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'))}
+function asRow(a){const m=mod(a.mid);return `<div class="blk dl ${a.done?'done':''}"><button class="tick" data-astick="${esc(a.mid)}|${esc(a.id)}" aria-label="${a.done?'Mark not submitted':'Mark submitted'}">${a.done?TICK:''}</button><span class="body" data-asopen="${esc(a.mid)}|${esc(a.id)}" style="cursor:pointer"><span class="topic">${esc(a.name)}</span><span class="due">${m?esc(m.name)+' · ':''}${a.due?esc(fmt(parse(a.due),{weekday:'short',day:'numeric',month:'short'})):'No date'}${a.w?' · '+esc(a.w)+'%':''}${a.mark!==''&&a.mark!=null?' · mark '+esc(a.mark)+'%':''}</span></span>${a.due?leftChip(a.due,a.done):''}</div>`}
 const ttc=(d,p)=>{const x=PD(d).find(q=>q.id===p);return x?x.c||'':''};
 function eff(d,p){const l=L(d,p),t=ttc(d,p);if(l)return{...l,cls:l.cls!==undefined?l.cls:t};return t?{cls:t,virtual:true}:null}
 function kind(e){if(!e||!e.cls)return'free';if(e.cls==='nc')return'nc';return cls(e.cls)?'lesson':'free'}
@@ -226,13 +243,13 @@ function slotP(r){if(!r.slot)return null;const i=r.slot.indexOf('|'),d=r.slot.sl
 const tkey=r=>(r.due||'9999-99-99')+' '+((slotP(r)||{}).s||'99:99');
 const areaOf=r=>r.area||'school';
 function dueLabel(due){const t=ymd(new Date());if(!due)return['No date',false];if(due===t)return['Today',false];if(due===ymd(addDays(new Date(),1)))return['Tomorrow',false];const s=fmt(parse(due),{weekday:'short',day:'numeric',month:'short'});return due<t?['Overdue · '+s,true]:[s,false]}
-function remRow(k){const r=S.rem[k],c=cls(r.cls),sp=slotP(r),a=area(areaOf(r));let[dl,late]=dueLabel(r.due);if(sp)dl+=` · ${sp.label} ${sp.s}`;
+function remRow(k){const r=S.rem[k],c=cls(r.cls)||(r.mod&&mod(r.mod)),sp=slotP(r),a=area(areaOf(r));let[dl,late]=dueLabel(r.due);if(sp)dl+=` · ${sp.label} ${sp.s}`;
  return `<div class="blk rem ${r.done?'done':''}" data-k="${esc(k)}"><button class="tick" data-tick="${esc(k)}" aria-label="${r.done?'Mark not done':'Mark done'}">${r.done?TICK:''}</button>
  <span class="body" ${sp?`data-open="${esc(r.slot)}" style="cursor:pointer"`:''}><span class="topic">${esc(r.t)}</span><span class="due ${late&&!r.done?'late':''}"><i class="adot" style="background:${a.color}"></i>${esc(dl)} · ${esc(c?c.name:a.name)}</span></span><button class="x" data-del="${esc(k)}" aria-label="Delete">×</button></div>`}
 
 /* ---------- personal plans (events) ---------- */
 function evOn(d){return Object.keys(S.ev).filter(k=>{const e=S.ev[k];if(e.date===d)return true;return e.rep==='w'&&d>e.date&&wdOf(d)===wdOf(e.date)&&!(e.skip||[]).includes(d)}).sort((a,b)=>(S.ev[a].s?toMin(S.ev[a].s):-1)-(S.ev[b].s?toMin(S.ev[b].s):-1))}
-function evCard(k,d){const e=S.ev[k],a=area(e.area);return `<button class="blk slot ev" data-ev="${esc(k)}|${d}" style="--c:${a.color}"><span class="time"><b>${esc(e.s||'All')}</b>${esc(e.s?(e.e||''):'day')}</span><span class="body"><span class="topic">${esc(e.t)}</span><span class="sub">${esc(a.name)}${e.rep==='w'?' · every week':''}${e.notes?' · '+esc(e.notes.slice(0,40)):''}</span></span></button>`}
+function evCard(k,d){const e=S.ev[k],a=area(e.area),m=e.mod&&mod(e.mod);return `<button class="blk slot ev" data-ev="${esc(k)}|${d}" style="--c:${esc(m?m.color:a.color)}"><span class="time"><b>${esc(e.s||'All')}</b>${esc(e.s?(e.e||''):'day')}</span><span class="body"><span class="topic">${esc(e.t)}</span><span class="sub">${esc(m?m.name:a.name)}${e.rep==='w'?' · every week':''}${e.notes?' · '+esc(e.notes.slice(0,40)):''}</span></span></button>`}
 
 /* ---------- habits ---------- */
 const habits=()=>S.settings.habits||[];
@@ -240,7 +257,7 @@ const hDone=(d,id)=>((S.hl['K_'+d]||{}).done||[]).includes(id);
 function streak(id){let n=0,d=new Date();if(!hDone(ymd(d),id))d=addDays(d,-1);while(hDone(ymd(d),id)&&n<999){n++;d=addDays(d,-1)}return n}
 
 function rToday(){
- const now=new Date(),d=ymd(now),wd=(now.getDay()+6)%7,P=S.settings.days[wd]||[],m=now.getHours()*60+now.getMinutes();
+ const now=new Date(),d=ymd(now),wd=(now.getDay()+6)%7,P=S.settings.teaching===false?[]:(S.settings.days[wd]||[]),m=now.getHours()*60+now.getMinutes();
  const evs=evOn(d);
  const heroFor=(dk,p,k)=>{const e=eff(dk,p.id),kd=kind(e);if(kd==='lesson'){const c=cls(e.cls);return{k,h:c.name,p:e.topic||'No topic yet — tap to plan',c:c.color,attr:`data-open="${dk}|${esc(p.id)}"`}}const td=slotTodos(dk,p.id).map(k=>S.rem[k]),left=td.filter(x=>!x.done).length;return{k,h:kd==='nc'?'Non-contact':'Free period',p:td.length?`${left} to-do${left===1?'':'s'} left`:'Tap to add to-dos',c:'#9b6bff',attr:`data-open="${dk}|${esc(p.id)}"`}};
  const heroEv=k=>{const e=S.ev[k],a=area(e.area),nowOn=e.s&&toMin(e.s)<=m&&m<toMin(e.e||e.s);return{k:e.s?`${nowOn?'Now':'Next up'} · ${e.s}${e.e?'–'+e.e:''}`:'Today',h:e.t,p:a.name+(e.notes?' · '+e.notes:''),c:a.color,attr:`data-ev="${esc(k)}|${d}"`}};
@@ -255,7 +272,8 @@ function rToday(){
  return `<button class="blk hero gl" ${h.attr} style="--c:${esc(h.c)};color:${txt(h.c)}"><span class="k">${esc(h.k)}</span><h2>${esc(h.h)}</h2><p>${esc(h.p)}</p></button>
  ${H.length?`<h3>Habits today</h3><div class="chips">${H.map(x=>`<button class="chip habchip ${hDone(d,x.id)?'on':''}" data-hab="${esc(x.id)}" style="--c:${esc(x.color)};--ci:${txt(x.color)}">${hDone(d,x.id)?'✓ ':''}${esc(x.name)}${streak(x.id)>1?` · 🔥${streak(x.id)}`:''}</button>`).join('')}</div>`:''}
  ${wd<=4&&P.length?`<h3>${esc(fmt(now,{weekday:'long',day:'numeric',month:'long'}))}</h3><div class="list">${P.map(p=>slot(d,p)).join('')}</div>`:''}
- <h3>${wd<=4?'After school':'Today’s plans'}</h3><div class="list">${evs.map(k=>evCard(k,d)).join('')}<button class="blk btn addev" data-evnew="${d}">+ Add a plan</button></div>
+ ${(()=>{const s=allAs().filter(a=>!a.done&&a.due&&daysTo(a.due)<=14);return s.length?`<h3>Deadlines soon</h3><div class="list">${s.map(asRow).join('')}</div>`:''})()}
+ <h3>${wd<=4&&P.length?'After school':'Today’s plans'}</h3><div class="list">${evs.map(k=>evCard(k,d)).join('')}<button class="blk btn addev" data-evnew="${d}">+ Add a plan</button></div>
  <h3>Due now</h3><div class="list">${due.length?due.map(remRow).join(''):'<div class="empty-note">Nothing due. Nice.</div>'}</div>`}
 
 function rPlan(){
@@ -298,6 +316,26 @@ function rLife(){
  ${up.length?up.map(([d,e])=>`<div class="sub" style="font-size:15px;margin:4px 0 -6px">${esc(d===td?'Today':d===ymd(addDays(t,1))?'Tomorrow':fmt(parse(d),{weekday:'long',day:'numeric',month:'short'}))}</div>${e.map(k=>evCard(k,d)).join('')}`).join(''):'<div class="empty-note">Nothing planned for the next two weeks.</div>'}
  <button class="blk btn go gl" data-evnew="${td}">+ Add a plan</button></div>`}
 
+function rUni(){
+ const M=mods(),t=ymd(new Date()),up=allAs().filter(a=>!a.done);
+ const ses=mid=>Object.keys(S.ev).filter(k=>S.ev[k].mod===mid).sort((a,b)=>(wdOf(S.ev[a].date)-wdOf(S.ev[b].date))||(toMin(S.ev[a].s)-toMin(S.ev[b].s)));
+ return `${M.length?`<h3 style="margin-top:6px">Deadlines</h3><div class="list">${up.length?up.map(asRow).join(''):'<div class="empty-note">No deadlines yet. Add assessments to a module below.</div>'}</div>
+ ${up.some(a=>a.due)?'<button class="blk btn syncbtn" data-act="icsdl" style="margin-top:14px">Add all deadlines to my calendar</button>':''}`:'<div class="empty-note" style="margin:10px 0 20px">Add your first university module below. Each one gets its lectures, deadlines, topics, to-dos and a Claude helper.</div>'}
+ ${M.map(m=>{const d=mdata(m.id),mk=d.as.filter(a=>a.mark!==''&&a.mark!=null&&a.w),sw=mk.reduce((s,a)=>s+ +a.w,0),avg=sw?Math.round(mk.reduce((s,a)=>s+a.mark*a.w,0)/sw):null,tdn=d.tp.filter(x=>x.st>=2).length,pct=d.tp.length?Math.round(tdn/d.tp.length*100):0,td=Object.keys(S.rem).filter(k=>S.rem[k].mod===m.id&&!S.rem[k].done).sort((a,b)=>tkey(S.rem[a]).localeCompare(tkey(S.rem[b]))),url=chatUrl(m);
+ return `<section class="blk ccard"><div class="hd">${pill(m)}<b></b><span class="sub">${esc(m.code||'')}</span></div>
+ ${d.tp.length?`<div class="bar" style="--c:${esc(m.color)}"><i style="width:${pct}%"></i></div><div class="sub">${tdn} of ${d.tp.length} topics done${avg!=null?` · average ${avg}% over ${sw}% marked`:''}</div>`:avg!=null?`<div class="sub">Average ${avg}% over ${sw}% marked</div>`:''}
+ <div class="sec">Classes</div>${ses(m.id).map(k=>{const e=S.ev[k];return `<div class="mini"><span class="body" data-ev="${esc(k)}|${e.date}"><span class="topic" style="font-size:16px">${esc(e.t)}</span><span class="sub">${e.rep==='w'?'Every '+esc(fmt(parse(e.date),{weekday:'long'})):esc(fmt(parse(e.date),{weekday:'short',day:'numeric',month:'short'}))}${e.s?' · '+esc(e.s)+(e.e?'–'+esc(e.e):''):''}${e.notes?' · '+esc(e.notes):''}</span></span></div>`}).join('')}
+ <button class="blk btn addev" data-modses="${esc(m.id)}" style="margin-top:6px">+ Add lecture, tutorial or lab</button>
+ <div class="sec">Assessments</div>${d.as.map(a=>`<div class="mini ${a.done?'done':''}"><span class="body" data-asopen="${esc(m.id)}|${esc(a.id)}"><span class="topic" style="font-size:16px">${esc(a.name)}</span><span class="sub">${a.due?esc(fmt(parse(a.due),{day:'numeric',month:'short'})):'No date'}${a.w?' · '+esc(a.w)+'%':''}${a.mark!==''&&a.mark!=null?' · '+esc(a.mark)+'%':''}</span></span>${a.due?leftChip(a.due,a.done):''}</div>`).join('')}
+ <button class="blk btn addev" data-asopen="${esc(m.id)}|" style="margin-top:6px">+ Add assessment</button>
+ <div class="sec">Topics</div>${d.tp.map(x=>`<div class="unit"><span class="topic">${esc(x.name)}</span><button class="st us us-${x.st||0}" data-tpst="${esc(m.id)}|${esc(x.id)}">${UTS[x.st||0]}</button><button class="x" data-tpdel="${esc(m.id)}|${esc(x.id)}" aria-label="Remove topic">×</button></div>`).join('')}
+ <form class="row tadd" data-m="${esc(m.id)}" style="margin-top:8px"><input class="f" placeholder="Add a topic or week, e.g. Week 1: Learning theories" maxlength="80"><button class="blk btn">Add</button></form>
+ <div class="sec">To-dos</div>${td.map(k=>{const r=S.rem[k],[dl,late]=dueLabel(r.due);return `<div class="todo"><button class="tick" data-tick="${esc(k)}" aria-label="Mark done"></button><span style="flex:1;font-weight:700">${esc(r.t)}<span class="due ${late?'late':''}" style="display:block">${esc(dl)}</span></span><button class="x" data-del="${esc(k)}" aria-label="Delete">×</button></div>`}).join('')}
+ <form class="row mtadd" data-m="${esc(m.id)}" style="margin-top:8px"><input class="f" placeholder="Add a to-do, e.g. Read chapter 3" maxlength="120"><input class="f" type="date" value="${t}" style="flex:0 1 150px"><button class="blk btn">Add</button></form>
+ <div class="sec">Claude</div><input class="f" data-mchat="${esc(m.id)}" value="${esc(m.chat)}" placeholder="Paste this module's Claude chat link (optional)" inputmode="url">
+ <div class="row" style="margin-top:10px"><button class="blk btn go gl" data-ask="${esc(m.id)}">Ask Claude for help</button>${url?`<a class="blk btn" href="${esc(url)}" target="_blank" rel="noopener">Open chat</a>`:''}</div></section>`}).join('')}
+ <form class="blk add madd"><span class="lab" style="margin:0">New module</span><div class="row"><input class="f" id="mname" placeholder="Module name, e.g. Curriculum Studies" maxlength="40" required><input class="f" id="mcode" placeholder="Code (optional)" maxlength="16" style="flex:0 1 130px"></div><button class="blk btn go gl">Add module</button></form>`}
+
 function clsOpts(sel){return `<option value="">No class</option>`+S.settings.classes.map(c=>`<option value="${esc(c.id)}" ${c.id===sel?'selected':''}>${esc(c.name)}</option>`).join('')}
 let lastArea='me';
 function rRem(){
@@ -308,7 +346,7 @@ function rRem(){
  const sa=remArea||lastArea;
  return `<form class="blk add" id="addf"><input class="f" id="rt" placeholder="New to-do, e.g. Book dentist" maxlength="140" required>
  <div class="row"><input class="f" type="date" id="rd" value="${t}"><select class="f" id="ra" aria-label="Area">${AREAS.map(a=>`<option value="${a.id}" ${a.id===sa?'selected':''}>${a.name}</option>`).join('')}</select></div>
- <div class="row"><select class="f" id="rc" aria-label="Class" ${sa==='school'?'':'hidden'}>${clsOpts('')}</select><button class="blk btn go gl">Add</button></div></form>
+ <div class="row"><select class="f" id="rc" aria-label="Class" ${sa==='school'?'':'hidden'}>${clsOpts('')}</select><select class="f" id="rm" aria-label="Module" ${sa==='uni'?'':'hidden'}><option value="">No module</option>${mods().map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')}</select><button class="blk btn go gl">Add</button></div></form>
  <div class="chips" style="margin-bottom:6px"><button class="chip ${remArea?'':'on'}" data-rarea="">All</button>${AREAS.map(a=>`<button class="chip ${remArea===a.id?'on':''}" data-rarea="${a.id}" style="background:${a.color};color:${txt(a.color)}">${a.name}</button>`).join('')}</div>
  ${!open.length?`<div class="empty-note" style="margin-top:16px">All clear${remArea?' in '+esc(area(remArea).name):''}.</div>`:''}
  ${g.filter(x=>x[1].length).map(([h,l])=>`<h3>${h}</h3><div class="list">${l.map(remRow).join('')}</div>`).join('')}
@@ -327,14 +365,18 @@ const RULES=`How to respond:
 - Every worksheet must come with a complete answer sheet showing full working for every question.
 - Pitch everything at this class's level, using Scottish curriculum terms (CfE levels, National 5, Higher, Advanced Higher, Applications of Mathematics) and British spelling.`;
 const buildPrompt=(c,blocks)=>`Please make the resources below for my ${c.name} class.\n\n${blocks.join('\n\n')}\n\n${RULES}`;
-function copyText(x){const fb=()=>{flush();openSheet(`<h2>Copy this request</h2><div class="muted" style="margin-bottom:10px">Select all and copy, then paste it into the class chat.</div><textarea class="f" id="cpy" style="min-height:55vh" readonly>${esc(x)}</textarea><div class="acts"><button class="blk btn go gl grow" data-act="sset">Done</button></div>`);const t=$('#cpy');t.focus();t.select()};
- try{navigator.clipboard.writeText(x).then(()=>{chord();toast('Copied — paste it into the class chat')},fb)}catch(e){fb()}}
-const ACC={today:'#ff5a3c',plan:'#4d6bff',cls:'#9b6bff',life:'#ff7ac6',rem:'#14b8a6'};
+let sendC=null;
+function openSend(x,c){flush();ed=null;evd=null;draft=null;asd=null;uq=null;sendC=c||null;const u=chatUrl(c);
+ openSheet(`<h2>Send to Claude</h2><div class="tip">Check or edit the request, then send it. A new chat opens with it filled in, ready for you to tap send.</div>
+ <textarea class="f" id="sendt" style="min-height:42vh;margin-top:12px">${esc(x)}</textarea>
+ <div class="acts"><button class="blk btn go gl grow" data-act="sendnew">Open a new Claude chat with this</button>${u?`<button class="blk btn" data-act="sendchat">Copy + open ${esc(c.name)} chat</button>`:''}<button class="blk btn" data-act="sendcopy">Copy</button>${navigator.share?'<button class="blk btn" data-act="sendshare">Share…</button>':''}<button class="blk btn" data-act="sset">Close</button></div>`)}
+function copyOnly(x,msg){try{return navigator.clipboard.writeText(x).then(()=>{chord();toast(msg||'Copied')},()=>{const t=$('#sendt');t&&(t.focus(),t.select());toast('Select all and copy')})}catch(e){toast('Select all and copy')}}
+const ACC={today:'#ff5a3c',plan:'#4d6bff',cls:'#9b6bff',uni:'#ff9f1c',life:'#ff7ac6',rem:'#14b8a6'};
 function render(){const ac=ACC[view];document.documentElement.style.setProperty('--acc',ac);document.documentElement.style.setProperty('--acc-ink',txt(ac));
- $('#title').textContent={today:'Today',plan:'Plan',cls:'Classes',life:'Life',rem:'To-do'}[view];
+ $('#title').textContent={today:'Today',plan:'Plan',cls:'Teaching',uni:'Uni',life:'Life',rem:'To-do'}[view];
  $$('.tab').forEach(b=>b.classList.toggle('on',b.dataset.view===view));
  const a=$('#app');a.classList.toggle('enter',lastView!==view);lastView=view;
- a.innerHTML=view==='today'?rToday():view==='plan'?rPlan():view==='cls'?rCls():view==='life'?rLife():rRem();
+ a.innerHTML=view==='today'?rToday():view==='plan'?rPlan():view==='cls'?rCls():view==='uni'?rUni():view==='life'?rLife():rRem();
 }
 
 function openSheet(h){$('#sheet').innerHTML=h;$('#scrim').classList.add('open');$('#sheet').scrollTop=0}
@@ -343,7 +385,7 @@ function flush(){clearTimeout(pt);const f=pend;pend=null;f&&f()}
 function savedMsg(){const e=$('#sv');if(!e)return;e.textContent='Saved ✓';e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>{e.classList.remove('on');e.textContent='Changes save automatically'},1400)}
 function persistLesson(){if(!ed)return;const v=readSlot();if(v.unit){const l=units(v.cls);const u=l.find(x=>x.id===v.unit);if(u&&(!u.st||(v.st===2&&v.subs.length&&(u.subs||[]).some(q=>v.subs.includes(q.id)&&!q.done))))save('U_'+v.cls,{list:l.map(x=>x.id!==v.unit?x:{...x,st:x.st||1,subs:(x.subs||[]).map(q=>v.st===2&&v.subs.includes(q.id)?{...q,done:true}:q)})},true)}ed.has=true;save('L_'+ed.d+'_'+ed.pid,v);savedMsg()}
 function persistSettings(){if(!draft)return;syncDraft();const c=clone(draft);Object.values(c.days).forEach(a=>a.sort((x,y)=>toMin(x.s)-toMin(y.s)));save('settings',c);savedMsg()}
-function closeSheet(){flush();$('#scrim').classList.remove('open');ed=null;draft=null;evd=null}
+function closeSheet(){flush();$('#scrim').classList.remove('open');ed=null;draft=null;evd=null;asd=null;uq=null}
 let ed=null;
 function editSlot(d,pid){
  const p=PD(d).find(x=>x.id===pid);if(!p)return;const e=eff(d,pid)||{},t=ttc(d,pid),tc=t==='nc'?{name:'Non-contact'}:cls(t);
@@ -381,21 +423,50 @@ function readSlot(){const v={cls:ed.cls};if(ed.cls&&ed.cls!=='nc'){$$('[data-mkn
 
 /* ---------- plan (event) editor ---------- */
 let evd=null;
-function editEvent(k,d){ed=null;draft=null;const e=k&&S.ev[k];if(k&&!e)return;
- evd=e?{k,d,t:e.t,date:e.date,s:e.s||'',e:e.e||'',area:e.area||'me',rep:e.rep||'',notes:e.notes||'',skip:e.skip||[]}:{k:'',d,t:'',date:d,s:'',e:'',area:'me',rep:'',notes:'',skip:[]};
+function editEvent(k,d,pre){ed=null;draft=null;asd=null;uq=null;const e=k&&S.ev[k];if(k&&!e)return;
+ evd=e?{k,d,t:e.t,date:e.date,s:e.s||'',e:e.e||'',area:e.area||'me',mod:e.mod||'',rep:e.rep||'',notes:e.notes||'',skip:e.skip||[]}:{k:'',d,t:'',date:d,s:'',e:'',area:'me',mod:'',rep:'',notes:'',skip:[],...(pre||{})};
  const occ=e&&e.rep==='w';
  openSheet(`<h2>${e?'Edit plan':'New plan'}</h2>${occ?`<div class="muted">Repeats every ${esc(fmt(parse(e.date),{weekday:'long'}))}</div>`:''}
- <label for="evt">What</label><input class="f" id="evt" value="${esc(evd.t)}" placeholder="e.g. Football, Dentist, Dinner with friends" maxlength="80">
+ <label for="evt">What</label><input class="f" id="evt" value="${esc(evd.t)}" placeholder="e.g. Football, Dentist, Lecture" maxlength="80">
  <label for="evdt">${occ?'Starts on':'Date'}</label><input class="f" type="date" id="evdt" value="${esc(evd.date)}">
  <div class="row"><div style="flex:1"><label for="evs">Start</label><input class="f" type="time" id="evs" value="${esc(evd.s)}"></div><div style="flex:1"><label for="eve">End</label><input class="f" type="time" id="eve" value="${esc(evd.e)}"></div></div>
  <p class="tip">Leave the times blank for an all-day plan.</p>
  <span class="lab">Area</span><div class="chips" id="evar">${AREAS.map(a=>`<button type="button" class="chip" data-evarea="${a.id}" style="background:${a.color};color:${txt(a.color)}">${a.name}</button>`).join('')}</div>
+ <div id="evmw"><span class="lab">Module</span><div class="chips" id="evmod">${mods().map(m=>`<button type="button" class="chip" data-evmod="${esc(m.id)}" style="background:${esc(m.color)};color:${txt(m.color)}">${esc(m.name)}</button>`).join('')||'<span class="muted">Add modules in the Uni tab.</span>'}</div></div>
  <span class="lab">Repeat</span><div class="chips"><button type="button" class="chip" id="evrep" data-act="evrep">Every week</button></div>
  <label for="evn">Notes</label><textarea class="f" id="evn" placeholder="Optional">${esc(evd.notes)}</textarea>
  <div class="acts"><button class="blk btn go gl grow" data-act="evsave">Save</button>${e?(occ?'<button class="blk btn" data-act="evskip">Skip this week</button><button class="blk btn warn gl" data-act="evdel">Delete every week</button>':'<button class="blk btn warn gl" data-act="evdel">Delete</button>'):''}</div>`);
  drawEv();if(!e)setTimeout(()=>{const x=$('#evt');x&&x.focus()},60)}
-function drawEv(){$$('#evar .chip').forEach(c=>c.classList.toggle('on',c.dataset.evarea===evd.area));const r=$('#evrep');r.classList.toggle('on',evd.rep==='w');r.textContent=evd.rep==='w'?'✓ Every week':'Every week'}
+function drawEv(){$$('#evar .chip').forEach(c=>c.classList.toggle('on',c.dataset.evarea===evd.area));$('#evmw').hidden=evd.area!=='uni';$$('#evmod .chip').forEach(c=>c.classList.toggle('on',c.dataset.evmod===evd.mod));const r=$('#evrep');r.classList.toggle('on',evd.rep==='w');r.textContent=evd.rep==='w'?'✓ Every week':'Every week'}
 function readEv(){evd.t=$('#evt').value.trim();evd.date=$('#evdt').value||evd.d;evd.s=$('#evs').value;evd.e=$('#eve').value;evd.notes=$('#evn').value.trim()}
+
+/* ---------- assessment editor ---------- */
+let asd=null;
+function editAs(mid,id){const m=mod(mid);if(!m)return;const a=id&&mdata(mid).as.find(x=>x.id===id);ed=null;evd=null;draft=null;uq=null;
+ asd=a?{mid,...clone(a)}:{mid,id:'',name:'',due:'',w:'',mark:'',notes:'',done:false};
+ openSheet(`<h2>${a?'Edit assessment':'New assessment'}</h2><div class="muted">${esc(m.name)}</div>
+ <label for="asn">What</label><input class="f" id="asn" value="${esc(asd.name)}" placeholder="e.g. Essay 1, Exam, Presentation" maxlength="80">
+ <label for="asdt">Due date</label><input class="f" type="date" id="asdt" value="${esc(asd.due)}">
+ <div class="row"><div style="flex:1"><label for="asw">Weight (% of module)</label><input class="f" type="number" inputmode="decimal" min="0" max="100" id="asw" value="${esc(asd.w)}" placeholder="e.g. 40"></div><div style="flex:1"><label for="asm">Mark (%) once back</label><input class="f" type="number" inputmode="decimal" min="0" max="100" id="asm" value="${esc(asd.mark)}" placeholder="—"></div></div>
+ <label for="asno">Brief, word count, notes</label><textarea class="f" id="asno" placeholder="e.g. 2,500 words, submit on Moodle">${esc(asd.notes)}</textarea>
+ <div class="acts"><button class="blk btn go gl grow" data-act="assave">Save</button>${a?'<button class="blk btn" data-act="asplan">Make prep to-dos</button><button class="blk btn warn gl" data-act="asdel">Delete</button>':''}</div>`);if(!a)setTimeout(()=>{const x=$('#asn');x&&x.focus()},60)}
+function readAs(){asd.name=$('#asn').value.trim();asd.due=$('#asdt').value;asd.w=$('#asw').value;asd.mark=$('#asm').value;asd.notes=$('#asno').value.trim()}
+
+/* ---------- ask Claude (uni) ---------- */
+let uq=null;
+function askUni(mid){const m=mod(mid);if(!m)return;ed=null;evd=null;draft=null;asd=null;uq={mid,types:[],tps:[]};drawAsk()}
+function drawAsk(){const m=mod(uq.mid),d=mdata(uq.mid);openSheet(`<h2>Ask Claude</h2><div class="muted">${esc(m.name)}</div>
+ <span class="lab">What would help?</span><div class="chips">${UQ.map(t=>`<button type="button" class="chip ${uq.types.includes(t)?'on':''}" data-uqt="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+ ${d.tp.length?`<span class="lab">Which topics?</span><div class="chips">${d.tp.map(x=>`<button type="button" class="chip ${uq.tps.includes(x.id)?'on':''}" data-uqp="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div>`:''}
+ <label for="uqn">Anything else Claude should know</label><textarea class="f" id="uqn" placeholder="e.g. I find constructivism confusing; my essay question is…">${esc(uq.notes||'')}</textarea>
+ <div class="acts"><button class="blk btn go gl grow" data-act="uqgo">Build request</button></div>`)}
+function uniPrompt(){const m=mod(uq.mid),d=mdata(uq.mid),tps=d.tp.filter(x=>uq.tps.includes(x.id)).map(x=>x.name),as=d.as.filter(a=>!a.done&&a.due).map(a=>`${a.name} — due ${fmt(parse(a.due),{weekday:'long',day:'numeric',month:'long'})}${a.w?` (${a.w}%)`:''}${a.notes?`: ${a.notes}`:''}`);
+ return [`I'm studying ${m.name}${m.code?` (${m.code})`:''} at university, on a teacher education programme in Scotland.`,tps.length&&`Topics: ${tps.join(', ')}`,`Please help with: ${(uq.types.length?uq.types:['Explain a concept']).join(', ')}`,as.length&&`Upcoming assessments:\n${as.map(x=>'- '+x).join('\n')}`,uq.notes&&`More context: ${uq.notes}`,`How to respond:
+- If you need my lecture slides, reading list or the assessment brief to do this well, ask me first.
+- Help me understand and plan; don't write assessed work for me to hand in.
+- For practice questions, give full worked answers after the questions.
+- For a revision plan, spread sessions before each deadline and use spaced repetition.
+- Use British spelling, and link ideas to the GTCS Professional Standards and Curriculum for Excellence where relevant.`].filter(Boolean).join('\n\n')}
 
 /* ---------- settings ---------- */
 let draft=null,ttDay=0;
@@ -406,12 +477,14 @@ function drawSettings(){
  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
  openSheet(`<div class="saved" id="sv">Changes save automatically</div><h2>Settings</h2>
  ${standalone?'':`<span class="lab">Put it on your home screen</span><div class="tip">iPhone: tap Share in Safari, then <b>Add to Home Screen</b>. Android: tap ⋮ in Chrome, then <b>Install app</b> or <b>Add to Home screen</b>. It then opens full screen and works offline.</div>`}
+ <span class="lab">School timetable</span><div class="chips"><button type="button" class="chip ${draft.teaching!==false?'on':''}" data-act="teach">${draft.teaching!==false?'Showing':'Hidden'}</button></div><div class="tip">Hide it while you're at uni. Your classes, units and lesson plans are all kept.</div>
  <span class="lab" id="ttsec">Timetable</span><div class="muted" style="font-size:14px">Each day has its own periods, times and classes. Every week fills itself in, and you can still change any single lesson in Plan.</div>
  <div class="chips" style="margin:12px 0">${DAYN.map((n,i)=>`<button type="button" class="chip ${i===ttDay?'on':''}" data-ttd="${i}">${n} · ${(draft.days[i]||[]).length}</button>`).join('')}</div>
  ${per.map((p,i)=>`<div class="pcard"><div class="cl"><input class="f" style="width:74px;flex:none" data-pl="${i}" value="${esc(p.label)}" maxlength="8" aria-label="Period name"><input class="f" type="time" data-ps="${i}" value="${esc(p.s)}" aria-label="Start"><input class="f" type="time" data-pe="${i}" value="${esc(p.e)}" aria-label="End"><button type="button" class="x" data-pd="${i}" aria-label="Remove period">×</button></div><select class="f" data-pc="${i}" aria-label="Class">${opt(p.c)}</select></div>`).join('')||'<div class="empty-note">No periods on this day.</div>'}
  <div class="row" style="margin-top:12px"><button type="button" class="blk btn" data-act="addp">+ Add period</button><button type="button" class="blk btn" data-act="copyday">Copy ${DAYN[ttDay]} to every day</button></div>
  <span class="lab">Classes</span>${draft.classes.map((c,i)=>`<div class="cl"><button type="button" class="sw" data-sw="${i}" style="background:${esc(c.color)}" aria-label="Change colour"></button><input class="f" data-cn="${i}" value="${esc(c.name)}" maxlength="30"><button type="button" class="x" data-cd="${i}" aria-label="Remove class">×</button></div>`).join('')}
  <button type="button" class="blk btn" data-act="addc">+ Add class</button>
+ <span class="lab">Uni modules</span>${(draft.modules||[]).map((c,i)=>`<div class="cl"><button type="button" class="sw" data-msw="${i}" style="background:${esc(c.color)}" aria-label="Change colour"></button><input class="f" data-mn="${i}" value="${esc(c.name)}" maxlength="40"><input class="f" data-mcd="${i}" value="${esc(c.code||'')}" maxlength="16" placeholder="Code" style="width:96px;flex:none"><button type="button" class="x" data-md="${i}" aria-label="Remove module">×</button></div>`).join('')||'<div class="muted" style="font-size:14px">Add modules in the Uni tab.</div>'}
  <span class="lab">Sound and haptics</span><div class="chips"><button type="button" class="chip ${draft.sound?'on':''}" data-act="snd">${draft.sound?'On':'Off'}</button></div>
  <span class="lab">Backup</span><div class="tip">Everything is saved on this phone only. Export a backup now and then, and use it to move to a new phone.</div>
  <div class="row" style="margin-top:10px"><button type="button" class="blk btn" data-act="exp">Export backup</button><button type="button" class="blk btn" data-act="imp">Import backup</button></div>
@@ -419,6 +492,8 @@ function drawSettings(){
 function syncDraft(){
  const per=draft.days[ttDay]||[];
  $$('[data-cn]').forEach(e=>draft.classes[e.dataset.cn].name=e.value);
+ $$('[data-mn]').forEach(e=>draft.modules[e.dataset.mn].name=e.value);
+ $$('[data-mcd]').forEach(e=>draft.modules[e.dataset.mcd].code=e.value);
  $$('[data-pl]').forEach(e=>per[e.dataset.pl].label=e.value);
  $$('[data-ps]').forEach(e=>per[e.dataset.ps].s=e.value);
  $$('[data-pe]').forEach(e=>per[e.dataset.pe].e=e.value);
@@ -433,30 +508,45 @@ function importSheet(){closeSheet();openSheet(`<h2>Import backup</h2><div class=
  <div class="acts"><button class="blk btn go gl grow" data-act="impgo">Import</button><button class="blk btn" data-act="sset">Cancel</button></div>`)}
 function doImport(text){let o;try{o=JSON.parse(text)}catch(e){toast('That doesn’t look like a backup');return}
  const d=o&&typeof o==='object'?(o.data&&typeof o.data==='object'?o.data:o):null;if(!d){toast('That doesn’t look like a backup');return}
- let n=0;for(const[k,v]of Object.entries(d)){if(!v||typeof v!=='object')continue;if(!/^(settings|[LRUEK]_)/.test(k))continue;put(k,{...v,k});if(k==='settings')settingsSaved=true;n++}
+ let n=0;for(const[k,v]of Object.entries(d)){if(!v||typeof v!=='object')continue;if(!/^(settings|[LRUEKM]_)/.test(k))continue;put(k,{...v,k});if(k==='settings')settingsSaved=true;n++}
  if(!n){toast('No planner data found in that');return}
  migrate();cache();closeSheet();chord();render();toast(`Imported ${n} item${n>1?'s':''}`)}
+function icsDeadlines(){const as=allAs().filter(a=>!a.done&&a.due&&a.due>=ymd(new Date()));if(!as.length){toast('No upcoming deadlines');return}const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,''),ie=s=>String(s).replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/[,;]/g,m=>'\\'+m),out=[];
+ as.forEach(a=>{const m=mod(a.mid),d=a.due.replace(/-/g,''),sum=`Due: ${a.name}${m?' ('+m.name+')':''}`;out.push('BEGIN:VEVENT',`UID:A-${a.mid}-${a.id}@smithy-planner`,'DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+d,'DTEND;VALUE=DATE:'+ymd(addDays(parse(a.due),1)).replace(/-/g,''),'SUMMARY:'+ie(sum));if(a.notes)out.push('DESCRIPTION:'+ie(a.notes));['-P6DT16H','-P2DT16H','PT8H'].forEach(t=>out.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+ie(sum),'TRIGGER:'+t,'END:VALARM'));out.push('END:VEVENT')});
+ const fold=l=>{let o='';while(l.length>73){o+=l.slice(0,73)+'\r\n ';l=l.slice(73)}return o+l};download(['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Smithy Planner//EN','CALSCALE:GREGORIAN',...out,'END:VCALENDAR'].map(fold).join('\r\n')+'\r\n','smithy-deadlines.ics','text/calendar');chord();toast('Open the file to add your deadlines')}
 function icsWeek(){
  const days=[0,1,2,3,4,5,6].map(i=>ymd(addDays(weekStart,i))),out=[],stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
  const ie=s=>String(s).replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/[,;]/g,m=>'\\'+m);
  const dt=(d,t)=>d.replace(/-/g,'')+'T'+t.replace(':','')+'00';
- const add=(id,sum,d,s,e,desc)=>{out.push('BEGIN:VEVENT','UID:'+id+'@smithy-planner','DTSTAMP:'+stamp,s?'DTSTART:'+dt(d,s):'DTSTART;VALUE=DATE:'+d.replace(/-/g,''),s?'DTEND:'+dt(d,e&&toMin(e)>toMin(s)?e:hm(toMin(s)+60)):'DTEND;VALUE=DATE:'+ymd(addDays(parse(d),1)).replace(/-/g,''),'SUMMARY:'+ie(sum));if(desc)out.push('DESCRIPTION:'+ie(desc));out.push('END:VEVENT')};
+ const add=(id,sum,d,s,e,desc,al)=>{out.push('BEGIN:VEVENT','UID:'+id+'@smithy-planner','DTSTAMP:'+stamp,s?'DTSTART:'+dt(d,s):'DTSTART;VALUE=DATE:'+d.replace(/-/g,''),s?'DTEND:'+dt(d,e&&toMin(e)>toMin(s)?e:hm(toMin(s)+60)):'DTEND;VALUE=DATE:'+ymd(addDays(parse(d),1)).replace(/-/g,''),'SUMMARY:'+ie(sum));if(desc)out.push('DESCRIPTION:'+ie(desc));(al||[]).forEach(t=>out.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+ie(sum),'TRIGGER:'+t,'END:VALARM'));out.push('END:VEVENT')};
  for(const d of days){
   for(const p of PD(d)){const e=eff(d,p.id);if(kind(e)!=='lesson')continue;const c=cls(e.cls);add(`L-${d}-${p.id}`,c.name+(e.topic?': '+e.topic:''),d,p.s,p.e,[e.topic&&'Topic: '+e.topic,e.li&&'Learning intention: '+e.li,e.sc&&'Success criteria: '+e.sc,e.res&&'Resources: '+e.res,e.hw&&'Homework: '+e.hw].filter(Boolean).join('\n'))}
-  for(const k of evOn(d)){const e=S.ev[k];add(`${k}-${d}`,e.t,d,e.s,e.e,e.notes)}}
- Object.keys(S.rem).forEach(k=>{const r=S.rem[k];if(r.done||!r.due||!days.includes(r.due))return;const sp=slotP(r);add(k,'To do: '+r.t,r.due,sp&&sp.s,sp&&sp.e,'')});
+  for(const k of evOn(d)){const e=S.ev[k],m=e.mod&&mod(e.mod);add(`${k}-${d}`,e.t,d,e.s,e.e,[m&&m.name,e.notes].filter(Boolean).join(' · '),[e.s?'-PT30M':'PT8H'])}}
+ allAs().forEach(a=>{if(!a.done&&a.due&&days.includes(a.due)){const m=mod(a.mid);add(`A-${a.mid}-${a.id}`,`Due: ${a.name}${m?' ('+m.name+')':''}`,a.due,'','',a.notes,['-P2DT16H','PT8H'])}});
+ Object.keys(S.rem).forEach(k=>{const r=S.rem[k];if(r.done||!r.due||!days.includes(r.due))return;const sp=slotP(r);add(k,'To do: '+r.t,r.due,sp&&sp.s,sp&&sp.e,'',[sp?'-PT10M':'PT8H'])});
  if(!out.length){toast('Nothing to add this week');return}
  const fold=l=>{let o='';while(l.length>73){o+=l.slice(0,73)+'\r\n ';l=l.slice(73)}return o+l};
  download(['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Smithy Planner//EN','CALSCALE:GREGORIAN','X-WR-CALNAME:Smithy Planner',...out,'END:VCALENDAR'].map(fold).join('\r\n')+'\r\n','smithy-week-'+days[0]+'.ics','text/calendar');
  chord();toast('Open the file to add it to your calendar')}
 
 document.addEventListener('click',e=>{
- const t=e.target.closest('button,[data-open]');if(!t)return;const ds=t.dataset;
+ const t=e.target.closest('button,[data-open],[data-asopen],[data-ev]');if(!t)return;const ds=t.dataset;
  if(ds.view){view=ds.view;blip(440);render();scrollTo(0,0);return}
  if(t.id==='gear'){blip(600);editSettings();return}
  if(ds.open){blip(520);const[d,p]=ds.open.split('|');editSlot(d,p);return}
  if(ds.ev){blip(520);const i=ds.ev.lastIndexOf('|');editEvent(ds.ev.slice(0,i),ds.ev.slice(i+1));return}
  if(ds.evnew){blip(620);editEvent('',ds.evnew);return}
+ if(ds.modses){const m=mod(ds.modses);blip(620);editEvent('',ymd(new Date()),{area:'uni',mod:ds.modses,rep:'w',t:m?m.name+' lecture':'Lecture'});return}
+ if(ds.asopen){blip(520);const i=ds.asopen.indexOf('|');editAs(ds.asopen.slice(0,i),ds.asopen.slice(i+1));return}
+ if(ds.astick){const[mid,id]=ds.astick.split('|');let dn=false;saveM(mid,d=>d.as=d.as.map(a=>a.id!==id?a:(dn=!a.done,{...a,done:!a.done})));if(dn){chord();confetti(t);toast('Submitted!')}else blip(380);return}
+ if(ds.tpst){const[mid,id]=ds.tpst.split('|');let st=0;saveM(mid,d=>d.tp=d.tp.map(x=>x.id!==id?x:(st=((x.st||0)+1)%4,{...x,st})));if(st===3){chord();confetti(t)}else blip(560+st*120);return}
+ if(ds.tpdel){const[mid,id]=ds.tpdel.split('|');blip(300);saveM(mid,d=>d.tp=d.tp.filter(x=>x.id!==id));return}
+ if(ds.ask){blip(620);askUni(ds.ask);return}
+ if(uq&&ds.uqt){const i=uq.types.indexOf(ds.uqt);i>=0?uq.types.splice(i,1):uq.types.push(ds.uqt);uq.notes=$('#uqn').value;blip(660);drawAsk();return}
+ if(uq&&ds.uqp){const i=uq.tps.indexOf(ds.uqp);i>=0?uq.tps.splice(i,1):uq.tps.push(ds.uqp);uq.notes=$('#uqn').value;blip(700);drawAsk();return}
+ if(evd&&ds.evmod){evd.mod=evd.mod===ds.evmod?'':ds.evmod;blip(660);drawEv();return}
+ if(ds.msw!==undefined){syncDraft();const c=draft.modules[ds.msw];c.color=COLORS[(COLORS.indexOf(c.color)+1)%COLORS.length];blip(620);drawSettings();persistSettings();return}
+ if(ds.md!==undefined){syncDraft();const c=draft.modules[ds.md];if(!confirm(`Remove the module “${c.name}”? Its classes stay in your plan.`))return;draft.modules.splice(+ds.md,1);blip(300);drawSettings();persistSettings();return}
  if(ds.hab){const d=ds.hd||ymd(new Date()),log=(S.hl['K_'+d]||{}).done||[],on=log.includes(ds.hab);if(!on){chord();confetti(t)}else blip(380);save('K_'+d,{done:on?log.filter(x=>x!==ds.hab):[...log,ds.hab]});return}
  if(ds.hdel){blip(300);const h=habits().find(x=>x.id===ds.hdel);if(h&&!confirm(`Remove the habit “${h.name}”?`))return;updSettings(st=>st.habits=(st.habits||[]).filter(x=>x.id!==ds.hdel));return}
  if(ds.rarea!==undefined){blip(600);remArea=view==='rem'&&remArea===ds.rarea?'':ds.rarea;if(remArea)lastArea=remArea;if(view!=='rem'){view='rem';scrollTo(0,0)}render();return}
@@ -475,7 +565,7 @@ document.addEventListener('click',e=>{
  if(ed&&ds.mkadd){readSlot();ed.make.push({id:uid(),type:ds.mkadd,notes:'',done:false});blip(760);drawMake();persistLesson();const ins=$$('[data-mkn]');ins.length&&ins[ins.length-1].focus();return}
  if(ed&&ds.mkt!==undefined){readSlot();const m=ed.make[ds.mkt];m.done=!m.done;if(m.done){chord();confetti(t)}else blip(380);drawMake();persistLesson();return}
  if(ed&&ds.mkx!==undefined){readSlot();ed.make.splice(+ds.mkx,1);blip(300);drawMake();persistLesson();return}
- if(ds.mkall){const c=cls(ds.mkall),bl=Object.entries(S.lessons).filter(([k,l])=>l.cls===ds.mkall&&pendMake(l).length).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,l])=>{const m=k.match(/^L_(.{10})_(.+)$/);return lessonBlock(m[1],m[2],l)});if(bl.length)copyText(buildPrompt(c,bl));return}
+ if(ds.mkall){const c=cls(ds.mkall),bl=Object.entries(S.lessons).filter(([k,l])=>l.cls===ds.mkall&&pendMake(l).length).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,l])=>{const m=k.match(/^L_(.{10})_(.+)$/);return lessonBlock(m[1],m[2],l)});if(bl.length)openSend(buildPrompt(c,bl),c);return}
  if(ed&&ds.st!==undefined){ed.st=+ds.st;if(ed.st===2){chord();confetti(t)}else blip(560+ed.st*120);drawKind();persistLesson();return}
  if(ed&&ds.tdt){const r=S.rem[ds.tdt];if(!r)return;if(!r.done){chord();confetti(t)}else blip(380);save(ds.tdt,{...r,done:!r.done,at:Date.now()});drawTodos();return}
  if(ed&&ds.tdx){blip(300);save(ds.tdx,null);drawTodos();return}
@@ -491,11 +581,23 @@ document.addEventListener('click',e=>{
  if(a==='imp'){blip(600);importSheet();return}
  if(a==='impgo'){const x=$('#impt');if(x&&x.value.trim())doImport(x.value.trim());else toast('Pick a file or paste a backup first');return}
  if(a==='sset'){closeSheet();blip(880);return}
+ if(a==='sendnew'){const x=$('#sendt').value;if(x.length>13500){toast('Too long for a link — use Copy instead');return}blip(620);window.open('https://claude.ai/new?q='+encodeURIComponent(x),'_blank','noopener');return}
+ if(a==='sendcopy'){copyOnly($('#sendt').value,'Copied — paste it into Claude');return}
+ if(a==='sendchat'){const x=$('#sendt').value,u=chatUrl(sendC);const w=window.open(u,'_blank','noopener');copyOnly(x,'Copied — paste it into the chat');return}
+ if(a==='sendshare'){navigator.share({text:$('#sendt').value}).catch(()=>{});return}
+ if(a==='icsdl'){blip(520);icsDeadlines();return}
+ if(a==='teach'){syncDraft();draft.teaching=draft.teaching===false;drawSettings();persistSettings();return}
+ if(uq&&a==='uqgo'){uq.notes=$('#uqn').value.trim();const m=mod(uq.mid);openSend(uniPrompt(),m);return}
+ if(asd){
+  if(a==='assave'){readAs();if(!asd.name){toast('Give it a name first');return}const v={id:asd.id||uid(),name:asd.name,due:asd.due,w:asd.w,mark:asd.mark,notes:asd.notes,done:!!asd.done},mid=asd.mid;closeSheet();saveM(mid,d=>{const i=d.as.findIndex(x=>x.id===v.id);i>=0?d.as[i]=v:d.as.push(v);d.as.sort((x,y)=>(x.due||'9999').localeCompare(y.due||'9999'))});chord();toast('Assessment saved');return}
+  if(a==='asdel'){const{mid,id}=asd;if(!confirm('Delete this assessment?'))return;closeSheet();saveM(mid,d=>d.as=d.as.filter(x=>x.id!==id));blip(300);toast('Assessment deleted');return}
+  if(a==='asplan'){readAs();if(!asd.due){toast('Add a due date first');return}const A={...asd};closeSheet();const asd2=A,due=parse(A.due),steps=[[21,'Read the brief and plan'],[14,'Research and gather reading'],[7,'Write first draft'],[2,'Proofread, check references, submit']];let n=0;steps.forEach(([b,t])=>{const d=addDays(due,-b);if(ymd(d)>=ymd(new Date())){save('R_'+uid(),{t:`${asd2.name}: ${t}`,due:ymd(d),area:'uni',mod:asd2.mid,cls:'',done:false},true);n++}});cache();render();chord();toast(n?`Added ${n} prep to-do${n>1?'s':''}`:'Too close to the deadline for prep steps');return}
+  return}
  if(evd){
   if(a==='evrep'){evd.rep=evd.rep==='w'?'':'w';blip(660);drawEv();return}
   if(a==='evsave'){readEv();if(!evd.t){toast('Give it a name first');$('#evt').focus();return}
    if(evd.s&&(!evd.e||toMin(evd.e)<=toMin(evd.s)))evd.e=hm(toMin(evd.s)+60);if(!evd.s)evd.e='';
-   const k=evd.k||'E_'+uid(),v={t:evd.t,date:evd.date,s:evd.s,e:evd.e,area:evd.area,rep:evd.rep,notes:evd.notes};if(evd.rep==='w'&&evd.skip.length)v.skip=evd.skip;
+   const k=evd.k||'E_'+uid(),v={t:evd.t,date:evd.date,s:evd.s,e:evd.e,area:evd.area,mod:evd.area==='uni'?evd.mod:'',rep:evd.rep,notes:evd.notes};if(evd.rep==='w'&&evd.skip.length)v.skip=evd.skip;
    closeSheet();save(k,v);chord();toast('Plan saved');return}
   if(a==='evskip'){const k=evd.k,d=evd.d,e=S.ev[k];if(e){closeSheet();save(k,d===e.date?{...e,date:ymd(addDays(parse(e.date),7))}:{...e,skip:[...(e.skip||[]),d]});blip(300);toast('Skipped this week')}return}
   if(a==='evdel'){const k=evd.k;closeSheet();save(k,null);blip(300);toast('Plan deleted');return}
@@ -506,23 +608,27 @@ document.addEventListener('click',e=>{
  if(a==='snd'){syncDraft();draft.sound=!draft.sound;drawSettings();persistSettings()}
  if(!ed)return;
  if(a==='done'){closeSheet();blip(880)}
- else if(a==='mkcopy'){persistLesson();const v=readSlot(),c=cls(v.cls);copyText(buildPrompt(c,[lessonBlock(ed.d,ed.pid,v)]))}
+ else if(a==='mkcopy'){persistLesson();const v=readSlot(),c=cls(v.cls);openSend(buildPrompt(c,[lessonBlock(ed.d,ed.pid,v)]),c)}
  else if(a==='copy'){const v=readSlot(),nd=ymd(addDays(parse(ed.d),7));if(v.st)v.st=0;save('L_'+nd+'_'+ed.pid,v);blip(760);toast('Copied to '+fmt(parse(nd),{weekday:'short',day:'numeric',month:'short'}))}
  else if(a==='remind'){const v=readSlot(),c=cls(v.cls),pd=addDays(parse(ed.d),-1),due=ymd(pd.getDay()===0?addDays(pd,-2):pd.getDay()===6?addDays(pd,-1):pd);save('R_'+uid(),{t:'Prep: '+(v.topic||(c?c.name:'lesson')),due,cls:v.cls,area:'school',done:false});blip(760);toast('Reminder added for the day before')}
  else if(a==='clear'){clearTimeout(pt);pend=null;save('L_'+ed.d+'_'+ed.pid,null);closeSheet();toast('Slot reset to timetable')}
 });
 $('#scrim').addEventListener('click',e=>{if(e.target.id==='scrim')closeSheet()});
-addEventListener('pagehide',flush);document.addEventListener('focusout',e=>{if(e.target.dataset&&e.target.dataset.chat){flush();setTimeout(render,0)}});document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else if(!$('#scrim').classList.contains('open'))render()});
+addEventListener('pagehide',flush);document.addEventListener('focusout',e=>{if(e.target.dataset&&(e.target.dataset.chat||e.target.dataset.mchat)){flush();setTimeout(render,0)}});document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else if(!$('#scrim').classList.contains('open'))render()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 document.addEventListener('change',e=>{const t=e.target;
  if(t.dataset&&t.dataset.pc!==undefined){blip(600);if(draft)persistSettings()}
- if(t.id==='ra'){const rc=$('#rc');rc.hidden=t.value!=='school';lastArea=t.value}
+ if(t.id==='ra'){$('#rc').hidden=t.value!=='school';$('#rm').hidden=t.value!=='uni';lastArea=t.value}
+ if(t.id==='rm'&&t.value){$('#ra').value='uni'}
  if(t.id==='rc'&&t.value){$('#ra').value='school'}
  if(t.id==='impf'&&t.files&&t.files[0]){t.files[0].text().then(x=>{$('#impt').value=x;doImport(x)})}});
-document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.chat){const id=t.dataset.chat,val=t.value.trim();later(()=>{const st=clone(S.settings),c=st.classes.find(x=>x.id===id);if(c){c.chat=val;save('settings',st,true)}});return}if(!t.closest||!t.closest('#sheet'))return;if(ed&&t.closest('#lf'))later(persistLesson);else if(draft&&t.matches('[data-cn],[data-pl],[data-ps],[data-pe]'))later(persistSettings)});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&(t.dataset.chat||t.dataset.mchat)){const id=t.dataset.chat||t.dataset.mchat,val=t.value.trim(),list=t.dataset.chat?'classes':'modules';later(()=>{const st=clone(S.settings),c=(st[list]||[]).find(x=>x.id===id);if(c){c.chat=val;save('settings',st,true)}});return}if(!t.closest||!t.closest('#sheet'))return;if(ed&&t.closest('#lf'))later(persistLesson);else if(draft&&t.matches('[data-cn],[data-mn],[data-mcd],[data-pl],[data-ps],[data-pe]'))later(persistSettings)});
 document.addEventListener('submit',e=>{const f=e.target;e.preventDefault();
- if(f.id==='addf'){const t=$('#rt').value.trim();if(!t)return;const ar=$('#ra').value;save('R_'+uid(),{t,due:$('#rd').value,area:ar,cls:ar==='school'?$('#rc').value:'',done:false});chord();toast('To-do added');setTimeout(()=>{const x=$('#rt');x&&x.focus()},0)}
+ if(f.id==='addf'){const t=$('#rt').value.trim();if(!t)return;const ar=$('#ra').value;save('R_'+uid(),{t,due:$('#rd').value,area:ar,cls:ar==='school'?$('#rc').value:'',mod:ar==='uni'?$('#rm').value:'',done:false});chord();toast('To-do added');setTimeout(()=>{const x=$('#rt');x&&x.focus()},0)}
  else if(f.id==='tdf'&&ed){const t=$('#tdi').value.trim();if(!t)return;save('R_'+uid(),{t,due:ed.d,slot:ed.d+'|'+ed.pid,cls:'',area:'school',done:false,c:Date.now()});blip(760);drawTodos();$('#tdi').value='';$('#tdi').focus()}
+ else if(f.classList.contains('madd')){const n=$('#mname').value.trim();if(!n)return;const code=$('#mcode').value.trim();updSettings(st=>{st.modules=[...(st.modules||[]),{id:'m'+uid(),name:n,code,color:COLORS[((st.modules||[]).length+1)%COLORS.length]}]});chord();toast('Module added')}
+ else if(f.classList.contains('tadd')){const t=f.querySelector('input').value.trim();if(!t)return;const m=f.dataset.m;saveM(m,d=>d.tp.push({id:uid(),name:t,st:0}));blip(760);setTimeout(()=>{const x=document.querySelector(`form.tadd[data-m="${CSS.escape(m)}"] input`);x&&x.focus()},0)}
+ else if(f.classList.contains('mtadd')){const ins=f.querySelectorAll('input'),t=ins[0].value.trim();if(!t)return;const m=f.dataset.m;save('R_'+uid(),{t,due:ins[1].value,area:'uni',mod:m,cls:'',done:false});blip(760);setTimeout(()=>{const x=document.querySelector(`form.mtadd[data-m="${CSS.escape(m)}"] input`);x&&x.focus()},0)}
  else if(f.classList.contains('hadd')){const t=f.querySelector('input').value.trim();if(!t)return;updSettings(st=>{st.habits=[...(st.habits||[]),{id:'h'+uid(),name:t,color:COLORS[(st.habits||[]).length%COLORS.length]}]});chord();setTimeout(()=>{const x=$('form.hadd input');x&&x.focus()},0)}
  else if(f.classList.contains('sadd')){const inp=f.querySelector('input'),t=inp.value.trim();if(!t)return;const c=f.dataset.c,u=f.dataset.u;save('U_'+c,{list:units(c).map(x=>x.id!==u?x:{...x,subs:[...(x.subs||[]),{id:uid(),name:t,done:false}]})});blip(760);setTimeout(()=>{const x=document.querySelector(`form.sadd[data-u="${CSS.escape(u)}"] input`);x&&x.focus()},0)}
  else if(f.classList.contains('uadd')){const inp=f.querySelector('input'),t=inp.value.trim();if(!t)return;const c=f.dataset.c;save('U_'+c,{list:[...units(c),{id:uid(),name:t,st:0}]});blip(760);setTimeout(()=>{const x=document.querySelector(`form.uadd[data-c="${CSS.escape(c)}"] input`);x&&x.focus()},0)}});
