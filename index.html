@@ -331,7 +331,7 @@ function rPlan(){
  const wk=fmt(days[0],{day:'numeric',month:'short'})+' – '+fmt(days[6],{day:'numeric',month:'short'});
  const noTT=!PLS().some(pl=>Object.values(pl.days||{}).some(a=>(a||[]).some(p=>p.c)));
  return `<div class="weeknav"><button class="blk icon" data-wk="-1" aria-label="Previous week">‹</button><b>${esc(wk)}</b><button class="blk icon" data-wk="1" aria-label="Next week">›</button></div>
- <div class="row" style="justify-content:center;margin:-4px 0 16px;flex-wrap:wrap">${ymd(weekStart)!==ymd(monday(new Date()))?'<button class="blk btn" data-wk="0">This week</button>':''}${PLS().filter(p=>!p.arch&&!p.off&&p.start&&p.start>ymd(addDays(weekStart,6))).map(p=>`<button class="blk btn" data-gopl="${esc(p.start)}">${esc(p.name)} · ${esc(fmt(parse(p.start),{day:'numeric',month:'short'}))}</button>`).join('')}<label class="blk btn" style="display:inline-flex;align-items:center;gap:6px;margin:0">Go to<input type="date" id="wkjump" aria-label="Go to week" style="border:0;background:none;font:inherit;width:9.5em"></label></div>
+ <div class="row" style="justify-content:center;margin:-4px 0 16px;flex-wrap:wrap">${ymd(weekStart)!==ymd(monday(new Date()))?'<button class="blk btn" data-wk="0">This week</button>':''}${PLS().filter(p=>!p.arch&&!p.off&&p.start&&p.start>ymd(addDays(weekStart,6))).map(p=>`<button class="blk btn" data-gopl="${esc(p.start)}">${esc(p.name)} · ${esc(fmt(parse(p.start),{day:'numeric',month:'short'}))}</button>`).join('')}<button class="blk btn" data-act="wkjump">Go to a date</button></div>
  ${noTT?'<button class="blk btn ok gl syncbtn" data-act="tt">Set up your weekly timetable</button>':''}
  <button class="blk btn go gl syncbtn" data-act="ics"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Add this week to my calendar</button>
  <div class="row" style="margin:-6px 0 18px"><button class="blk btn" data-act="planwk" style="flex:1">Plan my week with Claude</button><button class="blk btn" data-act="planback">Paste plan back</button></div>
@@ -1146,6 +1146,8 @@ document.addEventListener('click',e=>{
  if(a==='cimpnew'){const u='https://claude.ai/new?q='+encodeURIComponent(impPrompt());window.open(u,'_blank');return}
  if(a==='cimpchk'){try{imp={d:parseImp($('#cimpt').value),to:'new'};const cur=curPl();if(!cur.classes.length&&!Object.values(cur.days||{}).some(d=>d.some(p=>p.c)))imp.to='cur';chord();drawImp()}catch(e){imp=null;$('#cimpv').innerHTML=`<div class="last" style="border-color:#e5484d">${esc(e.message)}</div>`;blip(300)}return}
  if(a==='cimpgo'&&imp){doImp();return}
+ if(a==='wkjump'){blip(600);openSheet(`<h2>Go to a date</h2><label for="wkd">Date</label><input class="f" type="date" id="wkd" value="${esc(selDate||ymd(new Date()))}"><div class="acts"><button class="blk btn go gl grow" data-act="wkgo">Go</button><button class="blk btn" data-act="sset">Cancel</button></div>`);return}
+ if(a==='wkgo'){const v=$('#wkd').value;if(!v){toast('Pick a date first');return}closeSheet();weekStart=monday(parse(v));selDate=v;view='plan';blip(600);render();scrollTo(0,0);return}
  if(a==='addpl'){syncDraft();draft.pls.push({id:'pl'+uid(),name:'Placement '+(draft.pls.length+1),school:'',start:'',end:'',days:{0:clone(PER),1:clone(PER),2:clone(PER),3:clone(PER),4:clone(PER)},classes:[]});dpi=draft.pls.length-1;ttDay=0;chord();drawSettings();persistSettings();return}
  if(a==='delpl'){if(draft.pls.length<2)return;if(!confirm(`Delete ${DP().name}? Its timetable and class list go; lesson plans stay in storage.`))return;draft.pls.splice(dpi,1);dpi=0;selPl='';drawSettings();persistSettings();return}
  if(a==='tpled'){if(draft)persistSettings();tplEditor();return}
@@ -1204,7 +1206,6 @@ $('#scrim').addEventListener('click',e=>{if(e.target.id==='scrim')closeSheet()})
 addEventListener('pagehide',flush);document.addEventListener('focusout',e=>{if(e.target.dataset&&(e.target.dataset.chat||e.target.dataset.mchat)){flush();setTimeout(render,0)}});document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else if(!$('#scrim').classList.contains('open'))render()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 document.addEventListener('change',e=>{const t=e.target;
- if(t.id==='wkjump'&&t.value){weekStart=monday(parse(t.value));selDate=t.value;blip(600);render();return}
  if(t.dataset&&(t.dataset.pc!==undefined||t.dataset.clev!==undefined)){blip(600);if(draft)persistSettings()}
  if(t.id==='ra'){$('#rc').hidden=t.value!=='school';$('#rm').hidden=t.value!=='uni';lastArea=t.value}
  if(t.id==='rm'&&t.value){$('#ra').value='uni'}
