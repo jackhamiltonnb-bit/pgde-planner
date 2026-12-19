@@ -23,7 +23,7 @@ html{-webkit-tap-highlight-color:transparent}
 body{margin:0;color:var(--ink);font:500 16px/1.45 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh;background:var(--bg);overscroll-behavior-y:none}
 button,input,select,textarea{font:inherit;color:inherit}
 .blk{background:var(--card);border:3px solid var(--line);border-radius:22px;box-shadow:0 4px 0 var(--sh);transition:transform .09s,box-shadow .09s}
-button.blk:active,.press:active{transform:translateY(3px);box-shadow:0 1px 0 var(--sh)}
+button.blk,a.blk{touch-action:manipulation}button.blk:active,.press:active{transform:translateY(3px);box-shadow:0 1px 0 var(--sh)}
 .gl{background:var(--c)!important}
 :focus-visible{outline:3px solid #3d5afe;outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -64,7 +64,7 @@ h3{font-size:24px;font-weight:900;margin:26px 0 14px;letter-spacing:-.01em}
 
 .weeknav{display:flex;align-items:center;gap:10px;margin:6px 0 16px}
 .weeknav b{flex:1;font-size:20px;font-weight:900;text-align:center}
-.syncbtn{width:100%;margin:0 0 18px;display:flex;align-items:center;justify-content:center;gap:10px}
+.syncbtn{width:100%;margin:18px 0;display:flex;align-items:center;justify-content:center;gap:10px}
 .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:20px}
 .day{padding:8px 0 6px;text-align:center;cursor:pointer;border-radius:16px}
 .day small{display:block;font-size:12px;font-weight:800}.day strong{font-size:22px;font-weight:900;line-height:1.1}
@@ -129,9 +129,9 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:cen
 .sheet h2{margin:0 0 4px;font-size:30px;font-weight:900;line-height:1.1}
 .sheet label,.lab{display:block;font-weight:800;font-size:14px;margin:16px 0 7px}
 .chips{display:flex;flex-wrap:wrap;gap:9px}
-.chip{padding:8px 14px;border-radius:99px;border:3px solid var(--line);cursor:pointer;font-weight:800;background:var(--card);min-height:44px;box-shadow:0 4px 0 var(--sh);transition:transform .08s}
+.chip{padding:8px 14px;border-radius:99px;border:3px solid var(--line);cursor:pointer;font-weight:800;background:var(--card);min-height:44px;box-shadow:0 4px 0 var(--sh);transition:transform .12s ease,box-shadow .12s ease,background-color .15s ease,color .15s ease;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .chip:active{transform:translateY(3px);box-shadow:0 1px 0 var(--sh)}
-.chip.on{outline:3px solid var(--line);outline-offset:3px;transform:translateY(-2px)}
+.chip.on{outline:3px solid var(--line);outline-offset:2px}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.acts .grow{flex:1 1 100%}
 .cl{display:flex;gap:8px;align-items:center;margin-bottom:9px}
@@ -452,10 +452,15 @@ function render(){applyTheme();const ac=ACC[view];document.documentElement.style
  $('#title').textContent={today:'Today',plan:'Plan',cls:'Teaching',uni:'Uni',life:'Life',rem:'To-do'}[view];
  $$('.tab').forEach(b=>b.classList.toggle('on',b.dataset.view===view));
  const a=$('#app');a.classList.toggle('enter',lastView!==view);lastView=view;
- a.innerHTML=view==='today'?rToday():view==='plan'?rPlan():view==='cls'?rTeach():view==='uni'?rUniTabs():view==='life'?rLife():rRem();
+ const html=view==='today'?rToday():view==='plan'?rPlan():view==='cls'?rTeach():view==='uni'?rUniTabs():view==='life'?rLife():rRem();
+ keepScroll(a,()=>{a.innerHTML=html});
 }
 
-function openSheet(h){$('#sheet').innerHTML=h;$('#scrim').classList.add('open');$('#sheet').scrollTop=0}
+function keepScroll(root,fn){const sc=[...root.querySelectorAll('*')].filter(e=>e.scrollLeft>0).map(e=>[pathOf(e,root),e.scrollLeft]);fn();for(const[pth,x]of sc){const e=byPath(root,pth);if(e)e.scrollLeft=x}}
+function pathOf(e,root){const p=[];while(e&&e!==root){p.unshift([...e.parentNode.children].indexOf(e));e=e.parentNode}return p}
+function byPath(root,p){let e=root;for(const i of p){e=e&&e.children[i]}return e}
+function openSheet(h){const sh=$('#sheet'),was=$('#scrim').classList.contains('open'),h2=(sh.querySelector('h2')||{}).textContent,m=h.match(/<h2[^>]*>([\s\S]*?)<\/h2>/),same=was&&m&&h2===m[1].replace(/<[^>]+>/g,'').replace(/&amp;/g,'&');const top=sh.scrollTop;
+ if(same)keepScroll(sh,()=>{sh.innerHTML=h});else sh.innerHTML=h;$('#scrim').classList.add('open');sh.scrollTop=same?top:0}
 let pend=null,pt;function later(fn){pend=fn;clearTimeout(pt);pt=setTimeout(flush,450)}
 function flush(){clearTimeout(pt);const f=pend;pend=null;f&&f()}
 function savedMsg(){const e=$('#sv');if(!e)return;e.textContent='Saved ✓';e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>{e.classList.remove('on');e.textContent='Changes save automatically'},1400)}
@@ -689,7 +694,8 @@ function welcome(){openSheet(`<h2>Welcome to Smithy</h2><div class="tip">Three q
  <span class="lab">I'm training to teach</span><div class="chips" id="wzr"><button type="button" class="chip" data-wzr="sec">Secondary</button><button type="button" class="chip" data-wzr="pri">Primary</button></div>
  <label for="wzs">Main subject</label><input class="f" id="wzs" list="wzsl" placeholder="e.g. Biology" maxlength="30"><datalist id="wzsl">${SUBJ.map(x=>`<option value="${x}">`).join('')}</datalist>
  <span class="lab">Right now I'm</span><div class="chips" id="wzn"><button type="button" class="chip" data-wzn="uni">At uni</button><button type="button" class="chip" data-wzn="pl">On placement</button></div>
- <div class="acts"><button class="blk btn go gl grow" data-act="wzgo">Start</button><button class="blk btn" data-act="sset">Skip</button></div>`);drawWz()}
+ <div class="tip" style="margin-top:12px">Already got your timetable and classes in a Claude chat? Tap <b>Import from Claude</b> to bring them straight in.</div>
+ <div class="acts"><button class="blk btn go gl grow" data-act="wzgo">Start</button><button class="blk btn" data-act="cimp">Import from Claude</button><button class="blk btn" data-act="sset">Skip</button></div>`);drawWz()}
 function drawWz(){$$('[data-wzr]').forEach(c=>c.classList.toggle('on',c.dataset.wzr===wz.route));$$('[data-wzn]').forEach(c=>c.classList.toggle('on',c.dataset.wzn===wz.now));const i=$('#wzs');if(i){i.disabled=wz.route==='pri';i.placeholder=wz.route==='pri'?'Primary (all subjects)':'e.g. Biology'}}
 
 /* ---------- subject-aware Claude rules ---------- */
@@ -728,6 +734,67 @@ function readNote(){if(!nd)return null;nd.t=$('#ndt').value.trim();nd.b=$('#ndb'
 function noteAsk(q){const n=readNote(),m=mod(n.mid),hd=`My ${n.j?'reflective journal entry':'notes'}${m?` from my ${m.name} module (PGDE, Scotland)`:''}${n.wk?`, ${n.wk}`:''}:\n\n${n.b||'(empty)'}`;
  const ask={rev:'Please turn these into 10 revision questions that get harder as they go, with short model answers.',plan:'Please help me turn these into an essay plan: a thesis, 4–5 sections with the key points and readings for each, and what evidence I still need. Use UK academic conventions.',sum:'Please summarise these in 5–8 bullet points, then list anything that looks unclear or missing.',std:'Which parts of the GTCS Standard for Provisional Registration (2021) could this count as evidence for? For each, quote the relevant line of my notes and suggest one sentence I could write in my evidence log.'}[q];
  openSend(`${ask}\n\n${hd}`)}
+
+/* ---------- import timetable, classes and units from Claude ---------- */
+function impPrompt(){return `I'm setting up my Smithy planner app. Using everything you already know about my teaching from our chats and any files I've shared (my placement school, weekly timetable, classes, and the units or schemes of work for each class), reply with ONE JSON code block in exactly this shape:
+
+{
+  "placement": {"name": "Placement 2", "school": "School name", "start": "2027-02-01", "end": "2027-03-26"},
+  "periods": [{"label": "P1", "start": "08:50", "end": "09:40"}, {"label": "P2", "start": "09:40", "end": "10:30"}],
+  "dayPeriods": {"Fri": [{"label": "P1", "start": "08:50", "end": "09:40"}]},
+  "timetable": {
+    "Mon": ["S3 Biology", "Non-contact", ""],
+    "Tue": [], "Wed": [], "Thu": [], "Fri": []
+  },
+  "classes": [
+    {"name": "S3 Biology", "subject": "Biology", "level": "National 4",
+     "units": [{"name": "Cell biology", "subtopics": ["Cell structure", "Transport across membranes"]}]}
+  ]
+}
+
+Rules:
+- Only include what you actually know from what I've told you or shared. Use "" or [] rather than guessing, and don't invent classes, times or units.
+- Times are 24-hour "HH:MM"; dates are "YYYY-MM-DD".
+- "periods" is a normal day's bell times in order. Only add a day to "dayPeriods" if its times are different (e.g. a short Friday); otherwise leave "dayPeriods" as {}.
+- In "timetable", give each weekday one entry per period, in the same order as that day's periods: the class name exactly as written in "classes", "Non-contact", or "" for a free period.
+- "level" should be one of: ${LEVELS.join(', ')}.
+- List units in teaching order, with short subtopic names.
+- After the JSON, in one or two lines, tell me anything you left out because you didn't know it.`}
+let imp=null;
+function cimpSheet(){ed=null;evd=null;draft=null;imp=null;openSheet(`<h2>Import from Claude</h2>
+ <div class="tip">Brings in your timetable, classes and units from a Claude chat where you've already shared them.</div>
+ <ol class="tip" style="padding-left:20px"><li>Copy the request below.</li><li>Open the Claude chat or project that has your timetable and classes, paste it there and send.</li><li>Copy Claude's whole reply and paste it into the box at the bottom.</li></ol>
+ <div class="row" style="margin-top:6px"><button class="blk btn go gl grow" data-act="cimpcopy">1. Copy the request</button><button class="blk btn" data-act="cimpnew">Open in a new chat</button></div>
+ <details class="qg"><summary>See the request</summary><textarea class="f" readonly style="min-height:30vh;margin-top:8px;font-size:14px">${esc(impPrompt())}</textarea></details>
+ <label for="cimpt">3. Paste Claude's reply</label><textarea class="f" id="cimpt" style="min-height:28vh" placeholder="Paste the whole reply here: the part in { } is what matters"></textarea>
+ <div id="cimpv"></div>
+ <div class="acts"><button class="blk btn go gl grow" data-act="cimpchk">Check it</button><button class="blk btn" data-act="sset">Cancel</button></div>`)}
+const DK={mon:0,monday:0,tue:1,tues:1,tuesday:1,wed:2,weds:2,wednesday:2,thu:3,thur:3,thurs:3,thursday:3,fri:4,friday:4};
+function parseImp(tx){const a=tx.indexOf('{'),b=tx.lastIndexOf('}');if(a<0||b<a)throw new Error('No { … } block found in what you pasted.');let o;try{o=JSON.parse(tx.slice(a,b+1).replace(/,\s*([}\]])/g,'$1').replace(/[“”]/g,'"'))}catch(e){throw new Error("Couldn't read the reply. Make sure you copied all of it, from the first { to the last }.")}
+ const tm=x=>{const m=String(x||'').match(/^(\d{1,2})[:.](\d{2})/);return m?String(m[1]).padStart(2,'0')+':'+m[2]:''};
+ const per=L=>(Array.isArray(L)?L:[]).map((p,i)=>({label:String(p.label||p.name||'P'+(i+1)).slice(0,8),s:tm(p.start||p.s),e:tm(p.end||p.e)})).filter(p=>p.s);
+ const base=per(o.periods),dp={};for(const[k,v]of Object.entries(o.dayPeriods||{})){const d=DK[String(k).toLowerCase()];if(d!==undefined&&per(v).length)dp[d]=per(v)}
+ const tt={};for(const[k,v]of Object.entries(o.timetable||{})){const d=DK[String(k).toLowerCase()];if(d===undefined||!Array.isArray(v))continue;tt[d]=v.map(x=>typeof x==='object'&&x?String(x.class||x.name||''):String(x||'')).map(x=>x.trim())}
+ const lvl=x=>LEVELS.find(l=>l.toLowerCase()===String(x||'').toLowerCase().trim())||String(x||'').trim();
+ const C=(Array.isArray(o.classes)?o.classes:[]).filter(c=>c&&c.name).map(c=>({name:String(c.name).trim().slice(0,30),subj:String(c.subject||'').trim(),lev:lvl(c.level),units:(Array.isArray(c.units)?c.units:[]).filter(u=>u&&(u.name||typeof u==='string')).map(u=>typeof u==='string'?{name:u,subs:[]}:{name:String(u.name).slice(0,60),subs:(Array.isArray(u.subtopics)?u.subtopics:[]).map(x=>String(x).slice(0,80)).filter(Boolean)})}));
+ const known=new Set(C.map(c=>c.name.toLowerCase()));for(const d in tt)for(const n of tt[d])if(n&&!/^non[- ]?contact$|^free$/i.test(n)&&!known.has(n.toLowerCase())){known.add(n.toLowerCase());C.push({name:n.slice(0,30),subj:'',lev:'',units:[],fromTT:true})}
+ const pl=o.placement||{},dt=x=>/^\d{4}-\d\d-\d\d$/.test(String(x||''))?x:'';
+ if(!base.length&&!C.length)throw new Error('Nothing to import: the reply has no periods or classes. Claude may have said what it was missing.');
+ return{pl:{name:String(pl.name||'').slice(0,30),school:String(pl.school||'').slice(0,60),start:dt(pl.start),end:dt(pl.end)},base,dp,tt,C}}
+function drawImp(){const v=$('#cimpv');if(!v||!imp)return;const x=imp.d,days=[0,1,2,3,4].map(d=>(x.dp[d]||x.base).length),filled=Object.values(x.tt).flat().filter(Boolean).length,cur=curPl();
+ v.innerHTML=`<div class="last"><b>Found</b><br>${x.pl.name?esc(x.pl.name)+(x.pl.school?' · '+esc(x.pl.school):'')+'<br>':''}${x.pl.start&&x.pl.end?esc(fmt(parse(x.pl.start),{day:'numeric',month:'short'}))+' – '+esc(fmt(parse(x.pl.end),{day:'numeric',month:'short',year:'numeric'}))+'<br>':''}${x.base.length?`Periods a day: ${days.join(' / ')} (Mon–Fri)<br>`:''}${filled?`${filled} lessons placed in the timetable<br>`:''}${x.C.length} class${x.C.length===1?'':'es'}: ${x.C.map(c=>esc(c.name)+(c.units.length?` (${c.units.length} unit${c.units.length===1?'':'s'})`:'')).join(', ')}${x.C.some(c=>c.fromTT)?'<br><span class="sub">Some classes were only in the timetable, so they were added without units.</span>':''}</div>
+ <span class="lab">Put it into</span><div class="chips"><button type="button" class="chip ${imp.to==='new'?'on':''}" data-impto="new">A new placement</button><button type="button" class="chip ${imp.to==='cur'?'on':''}" data-impto="cur">${esc(cur.name)}</button></div>
+ <div class="tip">${imp.to==='new'?'Your current placement stays as it is.':`Classes and units are added to ${esc(cur.name)} (matching names are merged).${x.base.length?' Its timetable is replaced.':''}`}</div>
+ <button class="blk btn go gl" data-act="cimpgo" style="width:100%;margin-top:10px">Import</button>`}
+function doImp(){const x=imp.d,to=imp.to;let plid;
+ updSettings2(st=>{let pl;if(to==='new'){pl={id:'pl'+uid(),name:x.pl.name||'Placement '+(st.pls.length+1),school:x.pl.school,start:x.pl.start,end:x.pl.end,days:{0:[],1:[],2:[],3:[],4:[]},classes:[]};st.pls.push(pl)}else{pl=st.pls.find(p=>p.id===curPl().id)||st.pls[0];if(x.pl.name&&/^Placement \d+$/.test(pl.name)&&!pl.classes.length)pl.name=x.pl.name;if(x.pl.school&&!pl.school)pl.school=x.pl.school;if(x.pl.start&&x.pl.end&&!pl.start){pl.start=x.pl.start;pl.end=x.pl.end}}
+  pl.off=false;pl.arch=false;plid=pl.id;const n0=st.pls.reduce((a,p)=>a+(p.classes||[]).length,0);
+  x.C.forEach((c,i)=>{let ex=pl.classes.find(k=>k.name.toLowerCase()===c.name.toLowerCase());if(!ex){ex={id:'c'+uid()+i,name:c.name,color:COLORS[(n0+i)%COLORS.length]};pl.classes.push(ex)}if(c.subj)ex.subj=c.subj;if(c.lev)ex.lev=c.lev;c.id=ex.id});
+  if(x.base.length){const byName=n=>{if(!n)return'';if(/^non[- ]?contact$/i.test(n))return'nc';const k=pl.classes.find(c=>c.name.toLowerCase()===n.toLowerCase());return k?k.id:''};
+   for(let d=0;d<5;d++){const P=x.dp[d]||x.base,row=x.tt[d]||[];pl.days[d]=P.map((q,i)=>({id:'p'+uid()+d+i,label:q.label,s:q.s,e:q.e||hm(toMin(q.s)+50),c:byName(row[i]||'')}))}}
+  st.teaching=st.pls.some(p=>!p.off&&!p.arch)});
+ let un=0,sb=0;x.C.forEach(c=>{if(!c.units.length)return;const L=units(c.id),names=new Set(L.map(u=>u.name.toLowerCase())),add=c.units.filter(u=>!names.has(u.name.toLowerCase())).map((u,i)=>({id:uid()+i+Math.random().toString(36).slice(2,5),name:u.name,st:0,subs:u.subs.map((q,j)=>({id:uid()+j+Math.random().toString(36).slice(2,6),name:q,done:false}))}));un+=add.length;sb+=add.reduce((a,u)=>a+u.subs.length,0);if(add.length)save('U_'+c.id,{list:[...L,...add]},true)});
+ cache();selPl=plid;imp=null;closeSheet();view='cls';tview='cls';render();chord();toast(un?`Imported ${x.C.length} classes, ${un} units and ${sb} subtopics`:`Imported ${x.C.length} classes (their units were already here)`)}
 
 /* ---------- curriculum lookup ---------- */
 function currPrompt(c){const lev=c.lev||'(level not set)',sub=c.subj||c.name;
@@ -788,6 +855,7 @@ function drawSettings(){
  <div class="row" style="margin-top:8px"><label style="flex:1;margin:0">Starts<input class="f" type="date" data-plf="start" value="${esc(DP().start||'')}"></label><label style="flex:1;margin:0">Ends<input class="f" type="date" data-plf="end" value="${esc(DP().end||'')}"></label></div>
  <div class="row" style="margin-top:8px"><span class="tip" style="flex:1;margin:0">${DP().off?'Timetable switched off: nothing from this placement shows in Today or Plan. Lesson plans are kept.':DP().start&&DP().end?'On: shows between these dates.':'On, with no dates: shows every week until you switch it off.'}</span><button type="button" class="chip ${DP().off?'':'on'}" data-act="pltog">${DP().off?'Off':'On'}</button></div>
  <div class="row" style="margin-top:10px"><button type="button" class="blk btn" data-act="plarch">${DP().arch?'Unarchive':'Archive this placement'}</button>${draft.pls.length>1?'<button type="button" class="blk btn warn" data-act="delpl">Delete</button>':''}</div><div class="tip">Archiving keeps its classes, units, plans and evaluations to look back on, and hides its timetable.</div>
+ <button type="button" class="blk btn go gl" data-act="cimp" style="width:100%;margin-top:12px">Import timetable and classes from Claude</button>
  <span class="lab">Timetable for ${esc(DP().name||'this placement')}</span><div class="muted" style="font-size:14px">Each day has its own periods, times and classes. Every week fills itself in, and you can still change any single lesson in Plan.</div>
  <div class="chips" style="margin:12px 0">${DAYN.map((n,i)=>`<button type="button" class="chip ${i===ttDay?'on':''}" data-ttd="${i}" style="${(DP().doff||{})[i]?'text-decoration:line-through':''}">${n} · ${(DP().doff||{})[i]?'off':(DP().days[i]||[]).length}</button>`).join('')}</div>
  <div class="row" style="margin-bottom:10px"><span class="tip" style="flex:1;margin:0">${(DP().doff||{})[ttDay]?`No school on ${DAYN[ttDay]}s, e.g. a uni day. The periods below are kept for when you switch it back on.`:`School on ${DAYN[ttDay]}s`}</span><button type="button" class="chip ${(DP().doff||{})[ttDay]?'':'on'}" data-act="daytog">${(DP().doff||{})[ttDay]?'Off':'On'}</button></div>
@@ -939,6 +1007,7 @@ document.addEventListener('click',e=>{
  if(ds.evnew){blip(620);editEvent('',ds.evnew);return}
  if(ds.tview){tview=ds.tview;blip(600);render();return}
  if(ds.feedopt){const o=ds.feedopt;updSettings2(st=>{st.feed=st.feed||{};st.feed[o]=st.feed[o]===false});syncSoon();syncSheet();return}
+ if(imp&&ds.impto){imp.to=ds.impto;blip(640);drawImp();return}
  if(ds.uview){uview=ds.uview;blip(600);render();return}
  if(ds.nmod!==undefined){nMod=ds.nmod;blip(600);render();return}
  if(ds.mnotes){uview='notes';nMod=ds.mnotes;blip(600);render();scrollTo(0,0);return}
@@ -1072,6 +1141,11 @@ document.addEventListener('click',e=>{
  if(a==='joingo'){const o=window.__join;if(!o)return;SY={token:o.t,pass:o.p,id:o.i,login:o.l};saveSY();window.__join=null;closeSheet();toast('Connecting…');syncNow().then(()=>toast('This device is now synced'));return}
  if(a==='falarm'){const r=focusRun();if(!r)return;const end=new Date(r.start+r.dur*60000),f=d=>`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}T${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}00`,st2=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
   download(['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Smithy Planner//EN','BEGIN:VEVENT','UID:F-'+r.start+'@smithy-planner','DTSTAMP:'+st2,'DTSTART:'+f(end),'DTEND:'+f(new Date(end.getTime()+60000)),'SUMMARY:Focus done: '+String(r.tag).replace(/[,;\\]/g,' '),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Focus session finished','TRIGGER:PT0S','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n')+'\r\n','focus-alarm.ics','text/calendar');toast('Open the file and tap Add: your calendar will alert you');return}
+ if(a==='cimp'){if(draft)persistSettings();cimpSheet();return}
+ if(a==='cimpcopy'){copyOnly(impPrompt(),'Copied. Paste it into your Claude chat.');return}
+ if(a==='cimpnew'){const u='https://claude.ai/new?q='+encodeURIComponent(impPrompt());window.open(u,'_blank');return}
+ if(a==='cimpchk'){try{imp={d:parseImp($('#cimpt').value),to:'new'};const cur=curPl();if(!cur.classes.length&&!Object.values(cur.days||{}).some(d=>d.some(p=>p.c)))imp.to='cur';chord();drawImp()}catch(e){imp=null;$('#cimpv').innerHTML=`<div class="last" style="border-color:#e5484d">${esc(e.message)}</div>`;blip(300)}return}
+ if(a==='cimpgo'&&imp){doImp();return}
  if(a==='addpl'){syncDraft();draft.pls.push({id:'pl'+uid(),name:'Placement '+(draft.pls.length+1),school:'',start:'',end:'',days:{0:clone(PER),1:clone(PER),2:clone(PER),3:clone(PER),4:clone(PER)},classes:[]});dpi=draft.pls.length-1;ttDay=0;chord();drawSettings();persistSettings();return}
  if(a==='delpl'){if(draft.pls.length<2)return;if(!confirm(`Delete ${DP().name}? Its timetable and class list go; lesson plans stay in storage.`))return;draft.pls.splice(dpi,1);dpi=0;selPl='';drawSettings();persistSettings();return}
  if(a==='tpled'){if(draft)persistSettings();tplEditor();return}
