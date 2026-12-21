@@ -213,7 +213,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const COLORS=['#ff5a3c','#3d5afe','#ffc928','#19c3b1','#ff7ac6','#9b6bff','#8bd450','#ff9f1c'];
 const txt=h=>{const n=parseInt(String(h).slice(1),16);const r=n>>16,g=n>>8&255,b=n&255;return (r*299+g*587+b*114)/1000>150?'#17142b':'#fff'};
 const ST=['Plan','Ready','Taught'],US=['Not started','In progress','Taught','Assessed'],DAYN=['Mon','Tue','Wed','Thu','Fri'];
-const AREAS=[['school','School','#ff5a3c'],['uni','Uni','#ff9f1c'],['home','Home','#19c3b1'],['health','Health','#8bd450'],['money','Money','#ffc928'],['social','Social','#ff7ac6'],['me','Me','#9b6bff']].map(a=>({id:a[0],name:a[1],color:a[2]}));
+const AREAS=[['school','School','#ff5a3c'],['uni','Uni','#ff9f1c'],['home','Home','#19c3b1'],['health','Health','#8bd450'],['social','Social','#ff7ac6'],['me','Me','#9b6bff']].map(a=>({id:a[0],name:a[1],color:a[2]}));
 const area=id=>AREAS.find(a=>a.id===id)||AREAS.find(a=>a.id==='me');
 const UTS=['Not started','In progress','Notes done','Revised'];
 const UQ=['Summary notes','Practice questions','Flashcards','Explain a concept','Essay plan feedback','Revision plan'];
@@ -291,7 +291,7 @@ function slot(d,p){const e=eff(d,p.id),k=kind(e),T=`<span class="time"><b>${esc(
 const slotTodos=(d,pid)=>Object.keys(S.rem).filter(k=>S.rem[k].slot===d+'|'+pid).sort((a,b)=>(S.rem[a].done-S.rem[b].done)||((S.rem[a].c||0)-(S.rem[b].c||0)));
 function slotP(r){if(!r.slot)return null;const i=r.slot.indexOf('|'),d=r.slot.slice(0,i),pid=r.slot.slice(i+1);return PD(d).find(x=>x.id===pid)||null}
 const tkey=r=>(r.due||'9999-99-99')+' '+((slotP(r)||{}).s||'99:99');
-const areaOf=r=>r.area||'school';
+const areaOf=r=>r.area==='money'?'me':r.area||'school';
 function dueLabel(due){const t=ymd(new Date());if(!due)return['No date',false];if(due===t)return['Today',false];if(due===ymd(addDays(new Date(),1)))return['Tomorrow',false];const s=fmt(parse(due),{weekday:'short',day:'numeric',month:'short'});return due<t?['Overdue · '+s,true]:[s,false]}
 function remRow(k){const r=S.rem[k],c=cls(r.cls)||(r.mod&&mod(r.mod)),sp=slotP(r),a=area(areaOf(r));let[dl,late]=dueLabel(r.due);if(sp)dl+=` · ${sp.label} ${sp.s}`;
  return `<div class="blk rem ${r.done?'done':''}" data-k="${esc(k)}"><button class="tick" data-tick="${esc(k)}" aria-label="${r.done?'Mark not done':'Mark done'}">${r.done?TICK:''}</button>
