@@ -372,8 +372,8 @@ function moodCard(d){const k=S.hl['K_'+d]||{};if(k.mood&&k.energy)return '';retu
  <span class="lab" style="margin-top:0">Mood</span><div class="scale">${MOODW.map((w,i)=>`<button class="chip ${k.mood===i+1?'on':''}" data-mood="${i+1}" data-md="${d}">${w}</button>`).join('')}</div>
  <span class="lab">Energy</span><div class="scale">${ENW.map((w,i)=>`<button class="chip ${k.energy===i+1?'on':''}" data-energy="${i+1}" data-md="${d}">${w}</button>`).join('')}</div></section>`}
 function rLife(){
- const nav=`<div class="subnav">${[['hab','Habits & mood'],['money','Money'],['focus','Focus'],['train','Training'],['rev','Weekly review']].map(([k,n])=>`<button class="chip ${lview===k?'on':''}" data-lview="${k}">${n}</button>`).join('')}</div>`;
- return nav+(lview==='money'?rMoney():lview==='focus'?rFocus():lview==='rev'?rRev():lview==='train'?rTrain():rHab())}
+ const nav=`<div class="subnav">${[['hab','Habits & mood'],['focus','Focus'],['train','Training'],['rev','Weekly review']].map(([k,n])=>`<button class="chip ${lview===k?'on':''}" data-lview="${k}">${n}</button>`).join('')}</div>`;
+ return nav+(lview==='focus'?rFocus():lview==='rev'?rRev():lview==='train'?rTrain():rHab())}
 function rHab(){ const t=new Date(),td=ymd(t),H=habits(),last7=[6,5,4,3,2,1,0].map(i=>addDays(t,-i));
  const open=Object.keys(S.rem).filter(k=>!S.rem[k].done);
  const up=[];for(let i=0;i<14;i++){const d=ymd(addDays(t,i)),e=evOn(d);if(e.length)up.push([d,e])}
@@ -722,7 +722,7 @@ function weekStats(ws){const a=ymd(ws),b=ymd(addDays(ws,6)),inW=d=>d>=a&&d<=b,t0
 function rRev(){const now=new Date(),wd=(now.getDay()+6)%7,ws=monday(wd>=5?now:addDays(now,-7)),k='Y_'+ymd(ws),y=S.x[k]||{},st=weekStats(ws),nxt=S.x['Y_'+ymd(addDays(ws,7))],over=Object.keys(S.rem).filter(r=>!S.rem[r].done&&S.rem[r].due&&S.rem[r].due<ymd(addDays(ws,7)));
  const past=xs('Y_').filter(r=>r.k!==k).sort((a,b)=>b.k.localeCompare(a.k)).slice(0,6);
  return `<section class="blk ccard"><div class="hd"><b>Week of ${esc(fmt(ws,{day:'numeric',month:'short'}))}</b>${y.top?'<span class="sub">done ✓</span>':''}</div>
- <div class="kv"><span>Lessons taught</span><span>${st.taught}</span></div><div class="kv"><span>To-dos done</span><span>${st.done}</span></div><div class="kv"><span>Habit ticks</span><span>${st.hab}</span></div><div class="kv"><span>Focus time</span><span>${Math.floor(st.foc/60)}h ${st.foc%60}m</span></div><div class="kv"><span>Average mood</span><span>${st.mood}</span></div><div class="kv"><span>Spent</span><span>£${st.spend.toFixed(2)}</span></div>
+ <div class="kv"><span>Lessons taught</span><span>${st.taught}</span></div><div class="kv"><span>To-dos done</span><span>${st.done}</span></div><div class="kv"><span>Habit ticks</span><span>${st.hab}</span></div><div class="kv"><span>Focus time</span><span>${Math.floor(st.foc/60)}h ${st.foc%60}m</span></div><div class="kv"><span>Average mood</span><span>${st.mood}</span></div>
  <label for="yw">What went well</label><textarea class="f" id="yw">${esc(y.w||'')}</textarea>
  <label for="yh">What was hard</label><textarea class="f" id="yh">${esc(y.h||'')}</textarea>
  <span class="lab">Top 3 for next week</span>${[0,1,2].map(i=>`<input class="f" id="yt${i}" value="${esc((y.top||[])[i]||'')}" style="margin-bottom:6px" maxlength="80" placeholder="${i+1}.">`).join('')}
@@ -987,7 +987,7 @@ function feedIcs(){const t=new Date(),days=[...Array(140)].map((_,i)=>ymd(addDay
  if(fo.todos!==false)Object.keys(S.rem).forEach(k=>{const r=S.rem[k];if(r.done||!r.due||r.due<ymd(t))return;const sp=slotP(r);add(k,'To do: '+r.t,r.due,sp&&sp.s,sp&&sp.e,'',[sp?'-PT10M':'PT8H'])});
  Object.keys(S.x).filter(k=>k.startsWith('T_')).forEach(tk=>{const T={...S.x[tk],k:tk},ws=parse(tk.slice(2));(T.plan||[]).forEach((x,i)=>{if(x.kind==='rest')return;const d=ymd(addDays(ws,x.d));if(d<days[0])return;add(`${T.k}-${i}`,`${x.t}${x.dur?' ('+x.dur+' min)':''}`,d,x.time||'',x.time&&x.dur?hm(toMin(x.time)+(+x.dur||45)):'',x.detail||'',[x.time?'-PT30M':'PT8H'])})});
  xs('W_').forEach(w=>{if((w.st||0)<1&&w.due&&w.due>=days[0]){const c=cls(w.cls);add(w.k,`Homework due: ${c?c.name+' ':''}${w.t}`,w.due,'','','',[])}});
- (S.settings.budget.inc||[]).forEach(i=>{let n=nextInc(i,days[0]),c=0;while(n&&n<=days[days.length-1]&&c<6){add(`I-${i.id}-${n}`,`£ ${i.name||'Payment'} (£${(+i.amt).toFixed(0)})`,n,'','','',[]);c++;n=i.rep==='m'?nextInc(i,ymd(addDays(parse(n),1))):null}});
+ if(0)(S.settings.budget.inc||[]).forEach(i=>{let n=nextInc(i,days[0]),c=0;while(n&&n<=days[days.length-1]&&c<6){add(`I-${i.id}-${n}`,`£ ${i.name||'Payment'} (£${(+i.amt).toFixed(0)})`,n,'','','',[]);c++;n=i.rep==='m'?nextInc(i,ymd(addDays(parse(n),1))):null}});
  const fold=l=>{let o='';while(l.length>73){o+=l.slice(0,73)+'\r\n ';l=l.slice(73)}return o+l};
  const tz=['BEGIN:VTIMEZONE','TZID:Europe/London','BEGIN:DAYLIGHT','TZOFFSETFROM:+0000','TZOFFSETTO:+0100','TZNAME:BST','DTSTART:19700329T010000','RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU','END:DAYLIGHT','BEGIN:STANDARD','TZOFFSETFROM:+0100','TZOFFSETTO:+0000','TZNAME:GMT','DTSTART:19701025T020000','RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU','END:STANDARD','END:VTIMEZONE'];
  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Smithy Planner//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Smithy Planner','X-WR-TIMEZONE:Europe/London','REFRESH-INTERVAL;VALUE=DURATION:PT1H','X-PUBLISHED-TTL:PT1H',...tz,...out,'END:VCALENDAR'].map(fold).join('\r\n')+'\r\n'}
