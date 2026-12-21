@@ -1306,7 +1306,7 @@ const FIRST=!Object.keys(raw()).length;if(FIRST&&!location.hash.startsWith('#joi
 if(location.hash.startsWith('#join='))setTimeout(joinFromHash,300);
 if(SY.id)setTimeout(()=>syncNow(true),800);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&SY.id&&Date.now()-(SY.last||0)>60000)syncNow(true)});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{const chk=()=>reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setInterval(chk,30*60*1000);const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||done)return;done=true;const go=()=>{const ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)&&document.visibilityState==='visible'){setTimeout(go,4000);return}flush();location.reload()};go()})}).catch(()=>{});
 }
 </script>
 </body>
