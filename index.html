@@ -74,7 +74,7 @@ h3{font-size:24px;font-weight:900;margin:26px 0 14px;letter-spacing:-.01em}
 .col h4{margin:0 0 12px;font-size:18px;font-weight:900}
 .col{display:none}.col.on{display:block}
 .addev{width:100%;background:var(--soft);border-style:dashed;box-shadow:none}
-@media(min-width:960px){.days{display:none}.board{grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}.col{display:block}.col .slot{flex-wrap:wrap}.col .time{width:auto;display:flex;gap:6px;align-items:baseline}.col.today h4{background:var(--acc);color:var(--acc-ink);padding:4px 12px;border-radius:99px;display:inline-block}}
+
 .btn{padding:12px 18px;font-weight:800;cursor:pointer;min-height:50px;border-radius:16px}
 .btn.go{--c:var(--acc);color:var(--acc-ink)}.btn.warn{--c:#ff5a3c;color:#fff}.btn.ok{--c:#8bd450;color:#17142b}
 
@@ -178,6 +178,30 @@ details.qg{border:3px dashed var(--line);border-radius:18px;padding:10px 14px;ma
 .avd .busy{font-size:13px;color:var(--mute);margin-top:4px}
 .ses{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:2px dashed color-mix(in srgb,var(--line),transparent 70%)}.ses:first-of-type{border-top:0}.ses .body{flex:1}.ses.done .topic{text-decoration:line-through;opacity:.6}
 [hidden]{display:none!important}
+@media(min-width:960px){
+body{padding-left:118px}
+nav.tabs{top:0;bottom:0;right:auto;width:118px;align-items:flex-start;padding:calc(env(safe-area-inset-top) + 22px) 14px 22px;background:var(--bg);border-right:3px dashed color-mix(in srgb,var(--line),transparent 75%)}
+.tabs div{grid-template-columns:1fr;gap:12px;width:100%}
+.tab{padding:12px 0 10px;font-size:13px;gap:4px}.tab svg{width:24px;height:24px}
+header,.sync,main{max-width:920px}
+main{padding-bottom:70px}
+html[data-page=plan] header,html[data-page=plan] .sync,html[data-page=plan] main{max-width:1500px}
+.hero{min-height:170px}.hero h2{font-size:clamp(44px,5vw,64px)}
+.scrim{align-items:center;padding:24px}
+.sheet{border-radius:30px;border-bottom:3px solid var(--line);max-height:88vh;padding-bottom:24px}
+.toast{left:calc(50% + 59px);bottom:32px}
+.days{display:none}
+.board{grid-template-columns:repeat(7,minmax(118px,1fr));gap:10px;overflow-x:auto;padding-bottom:6px}
+.col{display:block;min-width:0}
+.col .list{gap:10px}
+.col .slot{flex-direction:column;align-items:stretch;gap:6px;padding:11px 10px 11px 26px}
+.col .slot .time{margin-left:0;width:auto;display:flex;gap:6px;align-items:baseline}
+.col .slot .time b{font-size:18px}
+.col .slot .body{width:100%}
+.col .topic{font-size:15px}
+.col h4{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.col.today h4{background:var(--acc);color:var(--acc-ink);padding:4px 12px;border-radius:99px;display:inline-block}
+}
 </style>
 </head>
 <body>
@@ -454,7 +478,7 @@ function openSend(x,c){flush();ed=null;evd=null;draft=null;asd=null;uq=null;vd=n
 function copyOnly(x,msg){try{return navigator.clipboard.writeText(x).then(()=>{chord();toast(msg||'Copied')},()=>{const t=$('#sendt');t&&(t.focus(),t.select());toast('Select all and copy')})}catch(e){toast('Select all and copy')}}
 const ACC={today:'#ff5a3c',plan:'#4d6bff',cls:'#9b6bff',uni:'#ff9f1c',life:'#ff7ac6',rem:'#14b8a6'};
 function applyTheme(){const th=S.settings.theme||'auto';if(th==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=th;const dk=th==='dark'||th==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dk?'#131316':'#ff5a3c'}
-function render(){applyTheme();const ac=ACC[view];document.documentElement.style.setProperty('--acc',ac);document.documentElement.style.setProperty('--acc-ink',txt(ac));
+function render(){applyTheme();document.documentElement.dataset.page=view;const ac=ACC[view];document.documentElement.style.setProperty('--acc',ac);document.documentElement.style.setProperty('--acc-ink',txt(ac));
  $('#title').textContent={today:'Today',plan:'Plan',cls:'Teaching',uni:'Uni',life:'Life',rem:'To-do'}[view];
  $$('.tab').forEach(b=>b.classList.toggle('on',b.dataset.view===view));
  const a=$('#app');a.classList.toggle('enter',lastView!==view);lastView=view;
